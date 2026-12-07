@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biglietto — Italian Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2541;
+    --ink-soft:#3a4368;
+    --paper:#f1ecdc;
+    --paper-dark:#e6dfc9;
+    --route-red:#c1442d;
+    --route-red-dark:#9c3521;
+    --sun:#e8a93c;
+    --olive:#7a8b5e;
+    --olive-dark:#5f6f47;
+    --line:#d8d0b6;
+    --canvas:#eae3cf;
+    --shadow: 0 10px 30px -12px rgba(28,37,65,0.35);
+    --radius: 6px;
+    font-size: 16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, rgba(122,139,94,0.10), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(193,68,45,0.08), transparent 45%),
+      var(--canvas);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  ::selection{background:var(--sun);color:var(--ink);}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ---------- Layout ---------- */
+  .app{display:flex;min-height:100vh;}
+  .sidebar{
+    width:260px;flex-shrink:0;background:var(--ink);color:var(--paper);
+    padding:28px 20px;display:flex;flex-direction:column;gap:22px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .mark{
+    font-family:'Fraunces',serif;font-weight:900;font-size:1.6rem;letter-spacing:-0.01em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .brand .mark .dot{width:10px;height:10px;border-radius:50%;background:var(--route-red);display:inline-block;}
+  .brand .sub{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:#9aa3c7;font-family:'IBM Plex Mono',monospace;}
+
+  .nav{display:flex;flex-direction:column;gap:4px;}
+  .nav button{
+    all:unset;cursor:pointer;padding:10px 12px;border-radius:5px;font-size:0.92rem;font-weight:600;
+    color:#c7cce3;display:flex;align-items:center;justify-content:space-between;transition:background .15s,color .15s;
+  }
+  .nav button:hover{background:rgba(255,255,255,0.06);color:var(--paper);}
+  .nav button.active{background:var(--route-red);color:#fff;}
+  .nav button .count{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;opacity:0.85;}
+
+  .link-btn{
+    all:unset;cursor:pointer;padding:11px 12px;border-radius:5px;font-size:0.9rem;font-weight:600;
+    background:rgba(232,169,60,0.16);color:var(--sun);display:flex;justify-content:space-between;align-items:center;
+    transition:background .15s;
+  }
+  .link-btn:hover{background:rgba(232,169,60,0.28);}
+
+  .section-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.14em;color:#7c85ac;font-family:'IBM Plex Mono',monospace;margin-bottom:6px;}
+
+  .cat-list{display:flex;flex-direction:column;gap:2px;max-height:340px;overflow-y:auto;}
+  .cat-list button{
+    all:unset;cursor:pointer;padding:7px 10px;border-radius:5px;font-size:0.85rem;color:#c7cce3;
+    display:flex;justify-content:space-between;transition:background .15s,color .15s;
+  }
+  .cat-list button:hover{background:rgba(255,255,255,0.06);color:var(--paper);}
+  .cat-list button.active{background:rgba(232,169,60,0.18);color:var(--sun);font-weight:600;}
+  .cat-list button.sec{font-weight:700;color:var(--paper);margin-top:8px;font-size:0.9rem;}
+  .cat-list button.sec.active{color:var(--sun);}
+  .cat-list button.sub{padding-left:24px;font-size:0.8rem;}
+  .cat-list .n{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;opacity:0.7;}
+
+  .stats-box{margin-top:auto;background:rgba(255,255,255,0.05);border-radius:8px;padding:14px;font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:#c7cce3;display:flex;flex-direction:column;gap:6px;}
+  .stats-box .row{display:flex;justify-content:space-between;}
+  .stats-box .row b{color:var(--sun);}
+  .stats-box .hr{border-top:1px dashed rgba(255,255,255,0.15);margin:4px 0;}
+
+  .main{flex:1;padding:34px 40px 60px;max-width:1100px;}
+  .view-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+  .view-header h2{margin:0;font-size:1.9rem;font-weight:700;}
+  .view-header .desc{font-size:0.9rem;color:var(--ink-soft);margin-top:4px;}
+
+  .btn{
+    border:none;border-radius:5px;padding:10px 18px;font-weight:600;font-size:0.88rem;
+    background:var(--ink);color:var(--paper);transition:transform .1s, background .15s;
+  }
+  .btn:hover{background:var(--ink-soft);}
+  .btn:active{transform:scale(0.97);}
+  .btn.red{background:var(--route-red);color:#fff;}
+  .btn.red:hover{background:var(--route-red-dark);}
+  .btn.olive{background:var(--olive);color:#fff;}
+  .btn.olive:hover{background:var(--olive-dark);}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);}
+  .btn.ghost:hover{background:rgba(28,37,65,0.06);}
+  .btn.sm{padding:6px 12px;font-size:0.78rem;}
+  .btn:disabled{opacity:0.4;cursor:default;}
+  .btn.suggest{outline:3px solid var(--sun);outline-offset:2px;}
+
+  /* ---------- Ticket card ---------- */
+  .ticket{
+    position:relative;background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:0;overflow:visible;
+  }
+  .ticket .stub{
+    padding:14px 22px;display:flex;justify-content:space-between;align-items:center;
+    font-family:'IBM Plex Mono',monospace;font-size:0.72rem;letter-spacing:0.06em;color:var(--ink-soft);
+    border-bottom:2px dashed var(--line);position:relative;
+  }
+  .ticket .stub .route{color:var(--route-red);font-weight:600;}
+  .ticket .punch{
+    position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--canvas);
+  }
+  .ticket .punch.l{left:-9px;} .ticket .punch.r{right:-9px;}
+  .ticket-body{padding:38px 30px 30px;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+  .ticket-body .lang-tag{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--olive-dark);}
+  .ticket-body .word{font-family:'Fraunces',serif;font-weight:700;font-size:2.1rem;line-height:1.15;word-break:break-word;}
+  .ticket-body .word.sent{font-size:1.35rem;line-height:1.3;}
+  .ticket-body .meaning{font-size:0.95rem;color:var(--ink-soft);}
+  .ticket-body .chip{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;background:rgba(122,139,94,0.2);color:var(--olive-dark);padding:4px 10px;border-radius:20px;}
+  .ticket-body .img-wrap{width:96px;height:96px;border-radius:6px;overflow:hidden;border:2px solid var(--line);background:#fff;}
+  .ticket-body .img-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ticket-foot{display:flex;justify-content:center;gap:10px;padding:0 22px 20px;}
+
+  .speak-btn{
+    all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);
+    display:flex;align-items:center;justify-content:center;transition:background .15s, transform .1s;
+  }
+  .speak-btn:hover{background:var(--route-red);}
+  .speak-btn:active{transform:scale(0.9);}
+
+  /* ---------- Browse grid ---------- */
+  .toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+  .toolbar input[type=text]{flex:1;min-width:180px;padding:10px 14px;border-radius:5px;border:1.5px solid var(--line);background:var(--paper);font-size:0.9rem;}
+  .toolbar select{padding:10px 14px;border-radius:5px;border:1.5px solid var(--line);background:var(--paper);font-size:0.9rem;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;}
+  .mini-card{
+    background:var(--paper);border-radius:var(--radius);box-shadow:0 4px 14px -6px rgba(28,37,65,0.25);
+    cursor:pointer;perspective:800px;height:150px;
+  }
+  .mini-card .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .mini-card.flipped .inner{transform:rotateY(180deg);}
+  .mini-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 14px 14px;border-radius:var(--radius);gap:6px;text-align:center;overflow:hidden;}
+  .mini-face.front{background:var(--paper);}
+  .mini-face.back{background:var(--paper-dark);transform:rotateY(180deg);}
+  .mini-face .tag{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--olive-dark);}
+  .mini-face .txt{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;}
+  .mini-face .txt.long{font-size:0.92rem;line-height:1.25;overflow-y:auto;max-height:78px;}
+  .mini-face .cat{position:absolute;top:8px;left:10px;font-size:0.6rem;font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);opacity:0.6;}
+  .mini-face .diff-flag{position:absolute;top:6px;right:8px;font-size:0.85rem;}
+  .mini-face .mini-actions{position:absolute;bottom:6px;right:8px;display:flex;gap:4px;}
+
+  .empty{padding:50px 20px;text-align:center;color:var(--ink-soft);}
+  .empty .big{font-size:2.4rem;margin-bottom:6px;}
+
+  .load-more{display:flex;justify-content:center;margin-top:22px;}
+
+  /* ---------- Practice ---------- */
+  .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;}
+  .mode-tabs button{padding:9px 16px;border-radius:20px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:0.84rem;color:var(--ink-soft);}
+  .mode-tabs button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .practice-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;}
+  .practice-progress{font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--ink-soft);}
+  .practice-ticket{width:100%;max-width:460px;perspective:1200px;}
+  .practice-ticket .flip3d{position:relative;width:100%;min-height:230px;transition:transform .5s;transform-style:preserve-3d;}
+  .practice-ticket.flipped .flip3d{transform:rotateY(180deg);}
+  .practice-face{position:absolute;inset:0;backface-visibility:hidden;}
+  .practice-face.back{transform:rotateY(180deg);}
+  .grade-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .grade-row button{flex:1;min-width:80px;}
+  .practice-tools{display:flex;gap:10px;align-items:center;}
+  .difficult-toggle{
+    all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:5px;
+    border:1.5px solid var(--line);font-size:0.82rem;font-weight:600;color:var(--ink-soft);
+  }
+  .difficult-toggle.on{background:var(--route-red);color:#fff;border-color:var(--route-red);}
+
+  .write-box{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;}
+  .write-box input[type=text], .write-box textarea{
+    width:100%;padding:12px 14px;border-radius:5px;border:1.5px solid var(--line);background:#fff;font-size:1rem;
+  }
+  .write-box textarea{resize:vertical;min-height:80px;}
+  .write-box input:read-only, .write-box textarea:read-only{background:var(--paper-dark);}
+  .acc-row{display:flex;gap:6px;flex-wrap:wrap;}
+  .acc-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:5px;padding:4px 11px;font-size:0.95rem;font-weight:600;}
+  .acc-btn:hover{background:var(--sun);}
+  .write-actions{display:flex;gap:8px;}
+  .feedback{width:100%;max-width:460px;border-radius:var(--radius);padding:16px 18px;background:var(--paper);box-shadow:var(--shadow);border-left:6px solid var(--line);font-size:0.9rem;line-height:1.5;}
+  .feedback.ok{border-left-color:var(--olive);}
+  .feedback.mid{border-left-color:var(--sun);}
+  .feedback.bad{border-left-color:var(--route-red);}
+  .feedback .verdict{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;margin-bottom:6px;}
+  .feedback .ref{margin-bottom:6px;}
+  .feedback .diff{margin-bottom:8px;}
+  .feedback .note{font-size:0.78rem;color:var(--ink-soft);margin-bottom:8px;}
+  .feedback .gram{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px;}
+  .feedback .gram ul{margin:6px 0 0;padding-left:18px;}
+  .feedback .gram.warn{color:var(--ink-soft);font-size:0.82rem;}
+  .tok-bad{background:rgba(193,68,45,0.18);color:var(--route-red-dark);text-decoration:line-through;border-radius:3px;padding:0 3px;}
+  .tok-acc{background:rgba(232,169,60,0.35);border-radius:3px;padding:0 3px;}
+  .tok-miss{background:rgba(122,139,94,0.28);border-radius:3px;padding:0 3px;}
+  mark.g{background:rgba(232,169,60,0.5);border-radius:3px;padding:0 2px;}
+  .examples{font-size:0.82rem;color:var(--ink-soft);margin-top:8px;}
+
+  /* ---------- Forms ---------- */
+  .form-card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px;max-width:560px;}
+  .form-card h3{margin:0 0 14px;}
+  .type-switch{display:flex;gap:8px;margin-bottom:22px;}
+  .type-switch button{flex:1;padding:10px;border-radius:5px;border:1.5px solid var(--line);background:transparent;font-weight:600;color:var(--ink-soft);}
+  .type-switch button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);margin-bottom:6px;}
+  .field input[type=text], .field input[type=number], .field textarea, .field select{
+    width:100%;padding:11px 13px;border-radius:5px;border:1.5px solid var(--line);background:#fff;font-size:0.95rem;
+  }
+  .field textarea{resize:vertical;min-height:64px;}
+  .field .hint{font-size:0.72rem;color:var(--ink-soft);opacity:0.75;margin-top:4px;}
+  .cat-input-row{display:flex;gap:8px;}
+  .cat-input-row select{flex:1;}
+  .img-drop{
+    border:2px dashed var(--line);border-radius:6px;padding:16px;text-align:center;font-size:0.82rem;color:var(--ink-soft);
+    cursor:pointer;position:relative;
+  }
+  .img-drop img{max-width:100%;max-height:120px;border-radius:5px;margin-top:8px;}
+  .form-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .bar-row{margin-bottom:14px;}
+  .bar-row .lbl{display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;margin-bottom:5px;}
+  .bar{height:12px;background:var(--paper-dark);border-radius:20px;overflow:hidden;}
+  .bar > i{display:block;height:100%;background:var(--route-red);border-radius:20px;transition:width .4s;}
+  .bar.done > i{background:var(--olive);}
+  /* ---------- Word scramble ---------- */
+  .scr-slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:560px;}
+  .scr-slot,.scr-tile{width:44px;height:52px;border-radius:6px;font-family:'Fraunces',serif;font-weight:700;font-size:1.5rem;text-transform:uppercase;display:flex;align-items:center;justify-content:center;padding:0;}
+  .scr-slot{border:2px dashed var(--line);background:rgba(255,255,255,0.6);cursor:pointer;}
+  .scr-slot.filled{border-style:solid;border-color:var(--ink);background:#fff;}
+  .scr-slot.ok{background:rgba(122,139,94,0.3);border:2px solid var(--olive);}
+  .scr-slot.bad{background:rgba(193,68,45,0.15);border:2px solid var(--route-red);}
+  .scr-slot.gap{border:none;background:none;width:14px;cursor:default;}
+  .scr-fixed{display:flex;align-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:1.5rem;}
+  .scr-tile{border:none;background:var(--ink);color:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,0.25);cursor:pointer;transition:background .15s, transform .1s;}
+  .scr-tile:hover{background:var(--route-red);}
+  .scr-tile:active{transform:translateY(2px);box-shadow:none;}
+  .scr-tile.used{opacity:0.22;pointer-events:none;box-shadow:none;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);
+    padding:12px 22px;border-radius:6px;font-size:0.85rem;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width: 780px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%;height:auto;position:relative;}
+    .main{padding:24px 18px 60px;}
+    .three{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark"><span class="dot"></span>Biglietto</div>
+      <div class="sub">Inglese → Italiano</div>
+    </div>
+
+    <div class="nav">
+      <div class="section-label">Menu</div>
+      <button data-view="browse" class="nav-btn">Browse</button>
+      <button data-view="practice" class="nav-btn">Practice <span class="count" id="dueCount"></span></button>
+      <button data-view="difficult" class="nav-btn">Difficult <span class="count" id="diffCount"></span></button>
+      <button data-view="add" class="nav-btn">Add new</button>
+      <button data-view="goals" class="nav-btn">Daily goals &amp; settings</button>
+    </div>
+
+    <button class="link-btn" id="linkBtn"><span>🎧 Listening practice</span><span>↗</span></button>
+
+    <div>
+      <div class="section-label">Library</div>
+      <div class="cat-list" id="catList"></div>
+    </div>
+
+    <div class="stats-box">
+      <div class="row"><span>Words</span><b id="statWords">0</b></div>
+      <div class="row"><span>Sentences</span><b id="statSentences">0</b></div>
+      <div class="row"><span>Due today</span><b id="statDue">0</b></div>
+      <div class="row"><span>Difficult</span><b id="statDiff">0</b></div>
+      <div class="hr"></div>
+      <div class="row"><span>New words</span><b id="todayW">0/20</b></div>
+      <div class="row"><span>New sentences</span><b id="todayS">0/15</b></div>
+      <div class="row"><span>Reviewed</span><b id="todayR">0/50</b></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATABASE LAYER (IndexedDB)
+   ============================================================ */
+const DB_NAME = 'biglietto-db';
+const DB_VERSION = 1;
+let db;
+
+function openDB(){
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e)=>{
+      const d = e.target.result;
+      for(const storeName of ['words','sentences']){
+        const store = d.createObjectStore(storeName, {keyPath:'id', autoIncrement:true});
+        store.createIndex('category','category',{unique:false});
+        store.createIndex('dueDate','dueDate',{unique:false});
+        store.createIndex('difficult','difficult',{unique:false});
+      }
+      d.createObjectStore('categories', {keyPath:'name'}); // kept for compatibility; categories are now computed from the items
+    };
+    req.onsuccess = ()=>{ db = req.result; resolve(db); };
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+function tx(storeNames, mode='readonly'){ return db.transaction(storeNames, mode); }
+function reqToPromise(req){
+  return new Promise((res,rej)=>{ req.onsuccess=()=>res(req.result); req.onerror=()=>rej(req.error); });
+}
+
+async function addRecord(storeName, record){
+  const t = tx([storeName],'readwrite');
+  t.objectStore(storeName).add(record);
+  return new Promise((res,rej)=>{ t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); });
+}
+async function updateRecord(storeName, record){
+  const t = tx([storeName],'readwrite');
+  t.objectStore(storeName).put(record);
+  return new Promise((res,rej)=>{ t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); });
+}
+async function deleteRecord(storeName, id){
+  const t = tx([storeName],'readwrite');
+  t.objectStore(storeName).delete(id);
+  return new Promise((res,rej)=>{ t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); });
+}
+async function getRecord(storeName, id){
+  const t = tx([storeName]);
+  return reqToPromise(t.objectStore(storeName).get(id));
+}
+
+// Lightweight listing: excludes the (potentially large) image field for fast browsing.
+async function getAllLite(storeName){
+  return new Promise((resolve,reject)=>{
+    const out = [];
+    const t = tx([storeName]);
+    const req = t.objectStore(storeName).openCursor();
+    req.onsuccess = (e)=>{
+      const cur = e.target.result;
+      if(cur){
+        const {id, english, italian, category, difficult, dueDate} = cur.value;
+        out.push({id, english, italian, category: category||'Uncategorized', difficult, dueDate});
+        cur.continue();
+      } else resolve(out);
+    };
+    req.onerror = ()=>reject(req.error);
+  });
+}
+
+async function getCategoryMap(){
+  const w = await getAllLite('words'), s = await getAllLite('sentences');
+  const count = list => { const m={}; list.forEach(x=>{ m[x.category]=(m[x.category]||0)+1; }); return m; };
+  return {words:count(w), sentences:count(s), wTotal:w.length, sTotal:s.length, wList:w, sList:s};
+}
+
+/* ============================================================
+   SETTINGS + DAILY PROGRESS (localStorage)
+   ============================================================ */
+const SETTINGS_KEY = 'biglietto-settings';
+const PROGRESS_KEY = 'biglietto-progress';
+const DEFAULT_LISTEN_URL = 'https://www.naturalreaders.com/online/';
+const defaultSettings = {goalWords:20, goalSentences:15, goalReview:50, listenUrl:DEFAULT_LISTEN_URL};
+
+function loadSettings(){
+  let s;
+  try{ s = {...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}; }
+  catch(e){ s = {...defaultSettings}; }
+  if(!s.listenUrl) s.listenUrl = DEFAULT_LISTEN_URL;
+  return s;
+}
+function saveSettings(s){ try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }catch(e){} }
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function loadAllProgress(){
+  try{ return JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{}'); }catch(e){ return {}; }
+}
+function loadProgress(){
+  const all = loadAllProgress();
+  return {newWords:0, newSentences:0, reviewed:0, ...(all[todayKey()]||{})};
+}
+function bumpProgress(field, n=1){
+  const all = loadAllProgress();
+  const k = todayKey();
+  all[k] = {newWords:0, newSentences:0, reviewed:0, ...(all[k]||{})};
+  all[k][field] += n;
+  try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)); }catch(e){}
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  view:'browse',
+  activeType:'words',        // all | words | sentences
+  activeCategory:'All',
+  search:'',
+  pageSize:60,
+
+  practiceMode:'flash',      // flash | type | build | translate
+  practiceQueue:[],
+  practiceIndex:0,
+  practiceExtra:false,
+  _practiceNeedsRebuild:true,
+  _practiceDifficultMode:false,
+
+  formType:'word',
+  formImageData:null,
+  lastCategory:'',
+};
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const esc = s => (s==null?'':String(s)).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const escapeHtml = esc;
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function debounce(fn, ms){ let h; return (...args)=>{ clearTimeout(h); h = setTimeout(()=>fn(...args), ms); }; }
+
+function setScope(type, cat){
+  state.activeType = type;
+  state.activeCategory = cat;
+  state.pageSize = 60;
+  state._practiceNeedsRebuild = true;
+  state.practiceExtra = false;
+  if(!['browse','practice'].includes(state.view)) state.view = 'browse';
+  render();
+}
+
+/* ============================================================
+   SPACED REPETITION (simplified SM-2)
+   quality: 0 again, 1 hard, 2 good, 3 easy
+   ============================================================ */
+function scheduleCard(card, quality){
+  card.ease = card.ease || 2.5;
+  card.interval = card.interval || 0;
+  card.reviews = card.reviews || 0;
+  if(quality === 0){
+    card.interval = 0;
+    card.ease = Math.max(1.3, card.ease - 0.2);
+    card.reviews = 0;
+  } else {
+    if(card.reviews === 0) card.interval = 1;
+    else if(card.reviews === 1) card.interval = 3;
+    else card.interval = Math.round(card.interval * card.ease);
+    card.reviews += 1;
+    if(quality === 1) card.ease = Math.max(1.3, card.ease - 0.15);
+    if(quality === 3) card.ease = card.ease + 0.15;
+  }
+  card.dueDate = Date.now() + card.interval * 86400000;
+  return card;
+}
+
+/* ============================================================
+   TTS
+   ============================================================ */
+let italianVoice = null;
+function loadVoices(){
+  const voices = speechSynthesis.getVoices();
+  italianVoice = voices.find(v => v.name === 'Google italiano' && v.lang === 'it-IT')
+              || voices.find(v => (v.lang||'').toLowerCase().startsWith('it'))
+              || null;
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speakItalian(text){
+  if(!('speechSynthesis' in window)){ toast('Speech not supported in this browser'); return; }
+  if(!italianVoice) loadVoices();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if(italianVoice) u.voice = italianVoice;
+  u.lang = 'it-IT';
+  u.rate = 0.85;
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* ============================================================
+   TEXT HELPERS (normalising, diffing, word matching)
+   ============================================================ */
+function norm(s, strip){
+  let t = (s||'').toLowerCase()
+    .replace(/[’‘`´]/g,"'")
+    .replace(/[.,!?;:"“”«»()\[\]…¿¡]/g,' ')
+    .replace(/\s+/g,' ').trim();
+  if(strip) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return t;
+}
+function tokens(s, strip){ const n = norm(s, strip); return n ? n.split(' ') : []; }
+
+function lcsPairs(a, b){
+  const n=a.length, m=b.length;
+  const dp = Array.from({length:n+1}, ()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--)
+    dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const pairs=[]; let i=0, j=0;
+  while(i<n && j<m){
+    if(a[i]===b[j]){ pairs.push([i,j]); i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
+function compareText(user, ref){
+  const u=tokens(user), r=tokens(ref), us=tokens(user,true), rs=tokens(ref,true);
+  const pairs = lcsPairs(us, rs);
+  const mu = new Map(pairs);
+  const mr = new Set(pairs.map(p=>p[1]));
+  const exact = u.join(' ') === r.join(' ');
+  const accent = !exact && us.join(' ') === rs.join(' ');
+  const score = (u.length+r.length) ? (2*pairs.length)/(u.length+r.length) : 0;
+  const userHtml = u.map((t,i)=>{
+    if(!mu.has(i)) return `<span class="tok-bad">${esc(t)}</span>`;
+    const rt = r[mu.get(i)];
+    return t===rt ? `<span>${esc(t)}</span>` : `<span class="tok-acc" title="${esc(rt)}">${esc(t)}</span>`;
+  }).join(' ');
+  const missing = r.filter((t,j)=>!mr.has(j));
+  let verdict = 'wrong';
+  if(exact) verdict='correct'; else if(accent) verdict='accent'; else if(score>=0.8) verdict='close';
+  const diffHtml = `<div>Your answer: ${userHtml}</div>` +
+    (missing.length ? `<div>Missing: ${missing.map(t=>`<span class="tok-miss">${esc(t)}</span>`).join(' ')}</div>` : '');
+  return {verdict, score, diffHtml, ref};
+}
+
+function evaluateAnswer(user, ref, store){
+  const splitter = store==='words' ? /\s*[\/;]\s*/ : /\s*;\s*/;
+  const alts = ref.split(splitter).filter(Boolean);
+  let best = null;
+  for(const a of (alts.length?alts:[ref])){
+    const r = compareText(user, a);
+    if(!best || r.score > best.score) best = r;
+  }
+  return best;
+}
+
+function coreWord(it){
+  let t = norm(it, true);
+  t = t.replace(/^(il|lo|la|i|gli|le|un|uno|una)\s+/, '').replace(/^(l'|un')/, '');
+  return t;
+}
+function stemOf(core){
+  if(core.length<=3) return core;
+  if(core.length<=5) return core.slice(0,-1);
+  return core.slice(0,-2);
+}
+function containsWord(text, it){
+  const core = coreWord(it);
+  if(!core) return false;
+  const t = norm(text, true).replace(/'/g,' ');
+  if(core.includes(' ')) return (' '+t+' ').includes(' '+core+' ') || t.includes(stemOf(core));
+  const st = stemOf(core);
+  return t.split(' ').some(tok => tok.startsWith(st));
+}
+
+/* ============================================================
+   GRAMMAR CHECK (LanguageTool public API — needs internet)
+   ============================================================ */
+async function checkGrammar(text, lang){
+  try{
+    const body = new URLSearchParams({text, language:lang});
+    const r = await fetch('https://api.languagetool.org/v2/check', {
+      method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'}, body
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json();
+    return {ok:true, matches:j.matches||[]};
+  }catch(e){ return {ok:false, error:e.message||'error'}; }
+}
+
+function grammarHtml(text, res){
+  if(!res.ok) return `<div class="warn">Grammar check unavailable (${esc(res.error)}). It needs an internet connection, and the free service allows about 20 checks per minute.</div>`;
+  const ms = res.matches.slice().sort((a,b)=>a.offset-b.offset);
+  if(!ms.length) return `<b>Grammar &amp; spelling:</b> no issues found ✓<div class="note" style="margin-top:4px">Automatic check — it can miss mistakes, especially wrong word choice.</div>`;
+  let out='', pos=0;
+  ms.forEach(m=>{
+    if(m.offset < pos) return;
+    out += esc(text.slice(pos, m.offset));
+    out += `<mark class="g" title="${esc(m.message)}">${esc(text.slice(m.offset, m.offset+m.length))}</mark>`;
+    pos = m.offset + m.length;
+  });
+  out += esc(text.slice(pos));
+  const list = ms.map(m=>{
+    const sug = (m.replacements||[]).slice(0,3).map(r=>esc(r.value)).join(', ');
+    const bad = text.slice(m.offset, m.offset+m.length);
+    return `<li><b>${esc(bad)}</b> — ${esc(m.message)}${sug?` <i>→ ${sug}</i>`:''}</li>`;
+  }).join('');
+  return `<b>Grammar &amp; spelling (${ms.length} issue${ms.length===1?'':'s'}):</b><div style="margin:6px 0">${out}</div><ul>${list}</ul>`;
+}
+
+/* ============================================================
+   RENDER: SIDEBAR
+   ============================================================ */
+async function refreshSidebar(){
+  const cm = await getCategoryMap();
+  const catList = $('#catList');
+  catList.innerHTML = '';
+  const add = (label, n, active, onclick, cls)=>{
+    const b = document.createElement('button');
+    b.className = (cls||'') + (active?' active':'');
+    b.innerHTML = `<span>${esc(label)}</span><span class="n">${n}</span>`;
+    b.onclick = onclick;
+    catList.appendChild(b);
+  };
+  add('All items', cm.wTotal+cm.sTotal, state.activeType==='all', ()=>setScope('all','All'), 'sec');
+  add('Words', cm.wTotal, state.activeType==='words' && state.activeCategory==='All', ()=>setScope('words','All'), 'sec');
+  Object.keys(cm.words).sort((a,b)=>a.localeCompare(b)).forEach(c=>
+    add(c, cm.words[c], state.activeType==='words' && state.activeCategory===c, ()=>setScope('words',c), 'sub'));
+  add('Sentences', cm.sTotal, state.activeType==='sentences' && state.activeCategory==='All', ()=>setScope('sentences','All'), 'sec');
+  Object.keys(cm.sentences).sort((a,b)=>a.localeCompare(b)).forEach(c=>
+    add(c, cm.sentences[c], state.activeType==='sentences' && state.activeCategory===c, ()=>setScope('sentences',c), 'sub'));
+
+  const now = Date.now();
+  const all = [...cm.wList, ...cm.sList];
+  const due = all.filter(w=> !w.dueDate || w.dueDate <= now).length;
+  const diff = all.filter(w=> w.difficult).length;
+  $('#statWords').textContent = cm.wTotal;
+  $('#statSentences').textContent = cm.sTotal;
+  $('#statDue').textContent = due;
+  $('#statDiff').textContent = diff;
+  $('#dueCount').textContent = due ? due : '';
+  $('#diffCount').textContent = diff ? diff : '';
+
+  const s = loadSettings(), p = loadProgress();
+  $('#todayW').textContent = `${p.newWords}/${s.goalWords}`;
+  $('#todayS').textContent = `${p.newSentences}/${s.goalSentences}`;
+  $('#todayR').textContent = `${p.reviewed}/${s.goalReview}`;
+
+  $$('.nav-btn').forEach(b=> b.classList.toggle('active', b.dataset.view===state.view));
+}
+
+/* ============================================================
+   VIEW: BROWSE
+   ============================================================ */
+function miniCard(item, showKind){
+  const card = document.createElement('div');
+  card.className = 'mini-card';
+  const long = c => (c||'').length > 36 ? ' long' : '';
+  const kind = showKind ? (item.store==='words'?'Word':'Sentence')+' · ' : '';
+  card.innerHTML = `
+    <div class="inner">
+      <div class="mini-face front">
+        <div class="cat">${kind}${esc(item.category||'')}</div>
+        ${item.difficult ? '<div class="diff-flag">🚩</div>':''}
+        <div class="tag">English</div>
+        <div class="txt${long(item.english)}">${esc(item.english)}</div>
+      </div>
+      <div class="mini-face back">
+        <div class="cat">${kind}${esc(item.category||'')}</div>
+        <div class="tag">Italiano</div>
+        <div class="txt${long(item.italian)}">${esc(item.italian)}</div>
+        <div class="mini-actions">
+          <button class="speak-btn sm-speak" style="width:30px;height:30px;" title="Pronounce">🔊</button>
+        </div>
+      </div>
+    </div>`;
+  card.querySelector('.inner').onclick = (e)=>{ if(e.target.closest('.sm-speak')) return; card.classList.toggle('flipped'); };
+  card.querySelector('.sm-speak').onclick = (e)=>{ e.stopPropagation(); speakItalian(item.italian); };
+  card.addEventListener('dblclick', ()=> openEditor(item.store, item.id));
+  return card;
+}
+
+async function renderBrowse(main){
+  const words = (await getAllLite('words')).map(x=>({...x, store:'words'}));
+  const sents = (await getAllLite('sentences')).map(x=>({...x, store:'sentences'}));
+
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>Browse</h2>
+        <div class="desc" id="browseDesc"></div>
+      </div>
+      <button class="btn red" id="goAdd">+ Add new</button>
+    </div>
+    <div class="toolbar">
+      <select id="typeSelect">
+        <option value="all">All items</option>
+        <option value="words">Words</option>
+        <option value="sentences">Sentences</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="Search english or italian..." value="${esc(state.search)}">
+    </div>
+    <div id="gridWrap"></div>`;
+  $('#typeSelect').value = state.activeType;
+
+  const getList = ()=>{
+    let list = [];
+    if(state.activeType!=='sentences') list = list.concat(words);
+    if(state.activeType!=='words') list = list.concat(sents);
+    if(state.activeType!=='all' && state.activeCategory!=='All') list = list.filter(x=>x.category===state.activeCategory);
+    if(state.search.trim()){
+      const q = state.search.toLowerCase();
+      list = list.filter(x=> (x.english||'').toLowerCase().includes(q) || (x.italian||'').toLowerCase().includes(q));
+    }
+    return list.sort((a,b)=> (a.english||'').localeCompare(b.english||''));
+  };
+
+  const draw = ()=>{
+    const list = getList();
+    const shown = list.slice(0, state.pageSize);
+    const label = state.activeType==='all' ? 'All items' : (state.activeType==='words'?'Words':'Sentences');
+    $('#browseDesc').textContent = `${label}${state.activeType!=='all' && state.activeCategory!=='All' ? ' › '+state.activeCategory : ''} · ${list.length} item${list.length===1?'':'s'}`;
+    const gridWrap = $('#gridWrap');
+    gridWrap.innerHTML = '';
+    if(shown.length === 0){
+      gridWrap.innerHTML = `<div class="empty"><div class="big">🎟️</div>Nothing here yet.<br><button class="btn ghost sm" style="margin-top:14px" id="emptyAdd">Add your first one</button></div>`;
+      $('#emptyAdd').onclick = ()=>{ state.view='add'; render(); };
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    shown.forEach(item=> grid.appendChild(miniCard(item, state.activeType==='all')));
+    gridWrap.appendChild(grid);
+    if(list.length > shown.length){
+      const lm = document.createElement('div');
+      lm.className = 'load-more';
+      lm.innerHTML = `<button class="btn ghost" id="loadMoreBtn">Load more (${list.length - shown.length} remaining)</button>`;
+      gridWrap.appendChild(lm);
+      $('#loadMoreBtn').onclick = ()=>{ state.pageSize += 60; draw(); };
+    }
+    const hint = document.createElement('div');
+    hint.style.cssText = 'margin-top:14px;font-size:0.75rem;color:var(--ink-soft);opacity:0.7;';
+    hint.textContent = 'Tip: click a card to flip it, double-click to edit.';
+    gridWrap.appendChild(hint);
+  };
+
+  $('#goAdd').onclick = ()=>{ state.view='add'; state.formType = state.activeType==='sentences'?'sentence':'word'; render(); };
+  $('#typeSelect').onchange = (e)=>{ state.activeType = e.target.value; state.activeCategory='All'; state.pageSize=60; state._practiceNeedsRebuild=true; render(); };
+  $('#searchInput').oninput = debounce((e)=>{ state.search = e.target.value; state.pageSize=60; draw(); }, 200);
+  draw();
+}
+
+/* ============================================================
+   PRACTICE
+   ============================================================ */
+const PATTERNS = [
+  {it:'Ho bisogno di…', en:'I need…'},
+  {it:'Penso che…', en:'I think that…'},
+  {it:'Ieri ho…', en:'Yesterday I…'},
+  {it:'Mi piace…', en:'I like…'},
+  {it:'Domani vorrei…', en:'Tomorrow I would like…'},
+  {it:'Se avessi più tempo…', en:'If I had more time…'},
+];
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+async function buildPracticeQueue(onlyDifficult){
+  const mode = state.practiceMode;
+  const words = (await getAllLite('words')).map(w=>({...w, store:'words'}));
+  const sents = (await getAllLite('sentences')).map(s=>({...s, store:'sentences'}));
+  const now = Date.now();
+  const isDue = x => !x.dueDate || x.dueDate <= now;
+  // Category filter only applies to the section the user selected.
+  const scoped = (list, store)=>{
+    if(state.activeType!=='all' && state.activeType===store && state.activeCategory!=='All') return list.filter(x=>x.category===state.activeCategory);
+    return list;
+  };
+  let base;
+  if(mode==='build') base = scoped(words,'words');
+  else if(mode==='scramble') base = scoped(words,'words').filter(w=> scrambleTarget(w.italian).word.replace(/[^\p{L}]/gu,'').length >= 3);
+  else if(mode==='translate') base = scoped(sents,'sentences');
+  else {
+    base = [];
+    if(state.activeType!=='sentences') base = base.concat(scoped(words,'words'));
+    if(state.activeType!=='words') base = base.concat(scoped(sents,'sentences'));
+  }
+  if(onlyDifficult) base = base.filter(x=>x.difficult);
+
+  // For translate mode: link sentences to due words so you practise your vocabulary in context.
+  if(mode==='translate'){
+    const dw = words.filter(isDue).map(w=>({w, core:coreWord(w.italian)})).filter(d=>d.core);
+    base.forEach(s=>{
+      const t = norm(s.italian, true).replace(/'/g,' ');
+      const toks = t.split(' ');
+      const hit = dw.find(d => d.core.includes(' ') ? (' '+t+' ').includes(' '+d.core+' ') : toks.some(k=>k.startsWith(stemOf(d.core))));
+      if(hit) s.focus = `${hit.w.italian} = ${hit.w.english}`;
+    });
+  }
+
+  let pool;
+  if(state.practiceExtra) pool = shuffle(base.slice()).slice(0,20);
+  else pool = shuffle(base.filter(x => onlyDifficult ? true : (isDue(x) || x.focus)));
+  if(mode==='translate' && !state.practiceExtra) pool.sort((a,b)=>(b.focus?1:0)-(a.focus?1:0));
+  return pool;
+}
+
+function gradeRowHtml(){
+  return `<div class="grade-row" id="gradeRow" style="display:none;">
+    <button class="btn red" data-q="0">Again</button>
+    <button class="btn ghost" data-q="1">Hard</button>
+    <button class="btn olive" data-q="2">Good</button>
+    <button class="btn" data-q="3" style="background:var(--sun);color:var(--ink);">Easy</button>
+  </div>`;
+}
+function diffToggleHtml(full){
+  return `<div class="practice-tools"><button class="difficult-toggle ${full.difficult?'on':''}" id="diffToggle">🚩 ${full.difficult?'Marked difficult':'Mark as difficult'}</button></div>`;
+}
+function bindCommon(item, full){
+  const dt = $('#diffToggle');
+  if(dt) dt.onclick = async ()=>{
+    full.difficult = !full.difficult;
+    await updateRecord(item.store, full);
+    dt.classList.toggle('on', !!full.difficult);
+    dt.textContent = '🚩 ' + (full.difficult ? 'Marked difficult' : 'Mark as difficult');
+    toast(full.difficult ? 'Marked as difficult' : 'Removed from difficult');
+    refreshSidebar();
+  };
+  $$('#gradeRow button').forEach(b=>{
+    b.onclick = async ()=>{
+      scheduleCard(full, Number(b.dataset.q));
+      await updateRecord(item.store, full);
+      bumpProgress('reviewed');
+      state.practiceIndex += 1;
+      render();
+    };
+  });
+}
+function suggestGrade(q){
+  const b = $(`#gradeRow button[data-q="${q}"]`);
+  if(b) b.classList.add('suggest');
+}
+function accentButtons(){ return `<div class="acc-row">${['à','è','é','ì','ò','ù'].map(c=>`<button type="button" class="acc-btn" data-c="${c}">${c}</button>`).join('')}</div>`; }
+function bindAccents(input){
+  $$('.acc-btn').forEach(b=> b.onclick = ()=>{
+    const st = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? st;
+    input.value = input.value.slice(0,st) + b.dataset.c + input.value.slice(en);
+    input.focus(); input.selectionStart = input.selectionEnd = st+1;
+  });
+}
+
+async function renderPractice(main){
+  const onlyDifficult = !!state._practiceDifficultMode;
+  if(state._practiceNeedsRebuild){
+    state.practiceQueue = await buildPracticeQueue(onlyDifficult);
+    state.practiceIndex = 0;
+    state._practiceNeedsRebuild = false;
+  }
+  const queue = state.practiceQueue;
+  if(state._scrKey){ document.removeEventListener('keydown', state._scrKey); state._scrKey = null; }
+  const modes = [['flash','Flashcards'],['type','Type the answer'],['build','Make a sentence'],['translate','Translate sentences'],['scramble','🔤 Word scramble']];
+  const descs = {
+    scramble:'Game: unscramble the letters to spell the Italian word',
+    flash:'Flip the card, then grade yourself',
+    type:'Write the Italian (or English) and get it checked',
+    build:'Write your own Italian sentence using one of your words',
+    translate:'Translate sentences from your library — prioritising ones with words you need to review'
+  };
+  const scopeLabel = state.activeType==='all' ? 'All items' : (state.activeType==='words'?'Words':'Sentences') + (state.activeCategory!=='All' ? ' › '+state.activeCategory : '');
+
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>Practice</h2>
+        <div class="desc">${onlyDifficult ? 'Difficult items · ' : ''}${esc(descs[state.practiceMode])} · ${esc(scopeLabel)}</div>
+      </div>
+      <button class="btn ghost" id="reshuffleBtn">🔀 Reshuffle</button>
+    </div>
+    <div class="mode-tabs">${modes.map(([k,l])=>`<button data-m="${k}" class="${state.practiceMode===k?'active':''}">${l}</button>`).join('')}</div>
+    <div id="practiceArea"></div>`;
+  $('#reshuffleBtn').onclick = ()=>{ state._practiceNeedsRebuild = true; render(); };
+  $$('.mode-tabs button').forEach(b=> b.onclick = ()=>{ state.practiceMode = b.dataset.m; state._practiceNeedsRebuild = true; state.practiceExtra = false; render(); });
+
+  const area = $('#practiceArea');
+  if(queue.length === 0){
+    area.innerHTML = `<div class="empty"><div class="big">✅</div>Nothing due right now for this mode.<br>
+      <button class="btn red" id="extraBtn" style="margin-top:14px;">Practice anyway (20 random)</button></div>`;
+    $('#extraBtn').onclick = ()=>{ state.practiceExtra = true; state._practiceNeedsRebuild = true; render(); };
+    return;
+  }
+  if(state.practiceIndex >= queue.length){
+    area.innerHTML = `<div class="empty"><div class="big">🎉</div>Session complete — reviewed ${queue.length} item${queue.length===1?'':'s'}.<br>
+      <button class="btn red" id="restartBtn" style="margin-top:14px;">Start another round</button></div>`;
+    $('#restartBtn').onclick = ()=>{ state._practiceNeedsRebuild = true; render(); };
+    return;
+  }
+
+  const item = queue[state.practiceIndex];
+  const full = await getRecord(item.store, item.id);
+  if(!full){ state.practiceIndex += 1; return render(); }
+  full.focus = item.focus;
+
+  if(state.practiceMode==='flash') return practiceFlash(area, item, full, queue);
+  if(state.practiceMode==='build') return practiceBuild(area, item, full, queue);
+  if(state.practiceMode==='scramble') return practiceScramble(area, item, full, queue);
+  return practiceWrite(area, item, full, queue);
+}
+
+/* ---------- Word scramble game ---------- */
+function scrambleTarget(it){
+  let t = (it||'').split(/\s*\/\s*/)[0].trim();
+  let article = '';
+  let m = t.match(/^(il|lo|la|i|gli|le|un|uno|una)\s+(.+)$/i);
+  if(m){ article = m[1] + ' '; t = m[2]; }
+  else if((m = t.match(/^(l'|un')(.+)$/i))){ article = m[1]; t = m[2]; }
+  return {article, word:t};
+}
+
+function practiceScramble(area, item, full, queue){
+  const {article, word} = scrambleTarget(full.italian);
+  const chars = Array.from(word);
+  const letters = chars.filter(c=>/\p{L}/u.test(c)).map(c=>c.toLowerCase());
+  const n = letters.length;
+  const same = a => a.every(x=>x===a[0]);
+
+  // tiles: shuffled copy of the letters (never the original order if it can be avoided)
+  let order = letters.map((ch,i)=>({ch,id:i}));
+  for(let tries=0; tries<12; tries++){
+    shuffle(order);
+    if(n<2 || same(letters) || order.map(t=>t.ch).join('') !== letters.join('')) break;
+  }
+  const placed = new Array(n).fill(null);   // tile id per slot
+  const locked = new Array(n).fill(false);  // slots filled by a hint
+  const used = new Set();
+  let attempts = 0, hints = 0, finished = false, gaveUp = false;
+  state.scrStreak = state.scrStreak || 0;
+
+  area.innerHTML = `
+    <div class="practice-wrap">
+      <div class="practice-progress">Word ${state.practiceIndex+1} of ${queue.length} · streak 🔥 <span id="streakN">${state.scrStreak}</span></div>
+      <div class="practice-ticket"><div class="ticket">
+        <div class="stub"><span>N. ${String(full.id).padStart(4,'0')}</span><span class="route">WORD SCRAMBLE</span></div>
+        <div class="ticket-body">
+          <div class="lang-tag">Unscramble the Italian word for</div>
+          ${full.image ? `<div class="img-wrap"><img src="${full.image}"></div>` : ''}
+          <div class="word">${esc(full.english)}</div>
+          ${article ? `<div class="chip">starts with: ${esc(article.trim())} …</div>` : ''}
+          <div class="meaning">${n} letters</div>
+        </div>
+        <div class="punch l"></div><div class="punch r"></div>
+      </div></div>
+      <div class="scr-slots" id="scrSlots"></div>
+      <div class="scr-slots" id="scrTiles"></div>
+      <div class="write-actions" id="scrActions">
+        <button class="btn ghost sm" id="scrShuffle">🔀 Shuffle</button>
+        <button class="btn ghost sm" id="scrClear">Clear</button>
+        <button class="btn ghost sm" id="scrHint">💡 Hint</button>
+        <button class="btn ghost sm" id="scrGive">Give up</button>
+      </div>
+      <div id="fb" style="width:100%;display:flex;justify-content:center;"></div>
+      ${diffToggleHtml(full)}
+      ${gradeRowHtml()}
+    </div>`;
+  bindCommon(item, full);
+
+  const slotsEl = $('#scrSlots'), tilesEl = $('#scrTiles');
+  const tileById = id => order.find(t=>t.id===id);
+  let status = null; // null | 'ok' | 'bad'
+
+  function draw(){
+    let k = 0;
+    slotsEl.innerHTML = chars.map(c=>{
+      if(!/\p{L}/u.test(c)) return c===' ' ? '<span class="scr-slot gap"></span>' : `<span class="scr-fixed">${esc(c)}</span>`;
+      const i = k++;
+      const t = placed[i]!=null ? tileById(placed[i]) : null;
+      const cls = 'scr-slot' + (t?' filled':'') + (status==='ok'?' ok':'') + (status==='bad'&&t?(t.ch===letters[i]?' ok':' bad'):'') + (locked[i]?' ok':'');
+      return `<span class="${cls}" data-i="${i}">${t?esc(t.ch):''}</span>`;
+    }).join('');
+    tilesEl.innerHTML = order.map(t=>`<button type="button" class="scr-tile${used.has(t.id)?' used':''}" data-id="${t.id}">${esc(t.ch)}</button>`).join('');
+    $$('#scrSlots .scr-slot[data-i]').forEach(el=> el.onclick = ()=> removeAt(Number(el.dataset.i)));
+    $$('#scrTiles .scr-tile').forEach(el=> el.onclick = ()=> place(Number(el.dataset.id)));
+  }
+  function nextEmpty(){ return placed.findIndex((p,i)=>p==null); }
+  function place(id){
+    if(finished || used.has(id)) return;
+    const i = nextEmpty(); if(i<0) return;
+    placed[i] = id; used.add(id); status = null; draw();
+    if(nextEmpty() < 0) check();
+  }
+  function removeAt(i){
+    if(finished || locked[i] || placed[i]==null) return;
+    used.delete(placed[i]); placed[i] = null; status = null; draw();
+  }
+  function removeLast(){
+    for(let i=n-1;i>=0;i--) if(placed[i]!=null && !locked[i]){ removeAt(i); return; }
+  }
+  function finish(ok){
+    finished = true; status = ok ? 'ok' : null;
+    draw();
+    $('#scrActions').style.display = 'none';
+    $('#gradeRow').style.display = 'flex';
+    const firstTry = ok && attempts===0 && hints===0;
+    if(ok){
+      if(firstTry){ state.scrStreak += 1; } else { state.scrStreak = 0; }
+      $('#streakN').textContent = state.scrStreak;
+      suggestGrade(firstTry ? 3 : (hints===0 && attempts<=2 ? 2 : 1));
+    } else { state.scrStreak = 0; $('#streakN').textContent = 0; suggestGrade(0); }
+    $('#fb').innerHTML = `<div class="feedback ${ok?'ok':'bad'}">
+      <div class="verdict">${ok ? (firstTry ? '✓ Perfect — first try!' : '✓ Correct!') : 'The word was…'}</div>
+      <div class="ref"><b>${esc(full.italian)}</b> — ${esc(full.english)}</div>
+      ${ok ? `<div class="note">${attempts} wrong attempt${attempts===1?'':'s'} · ${hints} hint${hints===1?'':'s'}</div>` : ''}
+    </div>`;
+    speakItalian(full.italian);
+  }
+  function check(){
+    const guess = placed.map(id=>tileById(id).ch);
+    if(guess.join('') === letters.join('')) return finish(true);
+    attempts += 1; status = 'bad'; draw();
+    $('#fb').innerHTML = `<div class="feedback bad"><div class="verdict">Not quite</div><div class="note">Red letters are in the wrong place — click a letter to remove it, or press Clear.</div></div>`;
+  }
+
+  $('#scrShuffle').onclick = ()=>{ shuffle(order); draw(); };
+  $('#scrClear').onclick = ()=>{ for(let i=0;i<n;i++) if(!locked[i] && placed[i]!=null){ used.delete(placed[i]); placed[i]=null; } status=null; $('#fb').innerHTML=''; draw(); };
+  $('#scrHint').onclick = ()=>{
+    if(finished) return;
+    const i = placed.findIndex((p,idx)=> !locked[idx] && (p==null || tileById(p).ch!==letters[idx]));
+    if(i<0) return;
+    if(placed[i]!=null){ used.delete(placed[i]); placed[i]=null; }
+    const t = order.find(t=>!used.has(t.id) && t.ch===letters[i]);
+    if(!t) return;
+    placed[i]=t.id; used.add(t.id); locked[i]=true; hints+=1; status=null; $('#fb').innerHTML=''; draw();
+    if(nextEmpty()<0) check();
+  };
+  $('#scrGive').onclick = ()=>{
+    if(finished) return;
+    gaveUp = true;
+    order.forEach(t=>used.add(t.id));
+    placed.fill(null);
+    letters.forEach((ch,i)=>{ placed[i] = order.find(t=>t.ch===ch && !placed.includes(t.id)).id; });
+    finish(false);
+  };
+
+  const base = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  state._scrKey = (e)=>{
+    if(finished || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key==='Backspace'){ e.preventDefault(); removeLast(); return; }
+    if(e.key.length!==1 || !/\p{L}/u.test(e.key)) return;
+    const ch = e.key.toLowerCase();
+    const t = order.find(t=>!used.has(t.id) && t.ch===ch) || order.find(t=>!used.has(t.id) && base(t.ch)===base(ch));
+    if(t){ e.preventDefault(); place(t.id); }
+  };
+  document.addEventListener('keydown', state._scrKey);
+  draw();
+}
+
+/* ---------- Flashcards ---------- */
+function practiceFlash(area, item, full, queue){
+  const showItalianFirst = (full.id % 2 === 0);
+  const isSent = item.store==='sentences';
+  const route = showItalianFirst?'ITA → ENG':'ENG → ITA';
+  const stub = `<div class="stub"><span>N. ${String(full.id).padStart(4,'0')}</span><span class="route">${route}</span></div>`;
+  area.innerHTML = `
+    <div class="practice-wrap">
+      <div class="practice-progress">Card ${state.practiceIndex+1} of ${queue.length}</div>
+      <div class="practice-ticket" id="pTicket">
+        <div class="flip3d">
+          <div class="practice-face front">
+            <div class="ticket">${stub}
+              <div class="ticket-body">
+                <div class="lang-tag">${showItalianFirst?'Italiano':'English'}</div>
+                ${full.image ? `<div class="img-wrap"><img src="${full.image}"></div>` : ''}
+                <div class="word ${isSent?'sent':''}">${esc(showItalianFirst? full.italian: full.english)}</div>
+              </div>
+              <div class="ticket-foot">
+                ${showItalianFirst ? `<button class="speak-btn" id="frontSpeak">🔊</button>` : ''}
+                <button class="btn ghost sm" id="flipBtn">Flip to reveal</button>
+              </div>
+              <div class="punch l"></div><div class="punch r"></div>
+            </div>
+          </div>
+          <div class="practice-face back">
+            <div class="ticket">${stub}
+              <div class="ticket-body">
+                <div class="lang-tag">${showItalianFirst?'English':'Italiano'}</div>
+                ${full.image ? `<div class="img-wrap"><img src="${full.image}"></div>` : ''}
+                <div class="word ${isSent?'sent':''}">${esc(showItalianFirst? full.english: full.italian)}</div>
+              </div>
+              <div class="ticket-foot">
+                ${!showItalianFirst ? `<button class="speak-btn" id="backSpeak">🔊</button>` : ''}
+                <button class="btn ghost sm" id="unflipBtn">Back</button>
+              </div>
+              <div class="punch l"></div><div class="punch r"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${diffToggleHtml(full)}
+      ${gradeRowHtml()}
+    </div>`;
+  const pTicket = $('#pTicket');
+  $('#flipBtn').onclick = ()=>{ pTicket.classList.add('flipped'); $('#gradeRow').style.display='flex'; };
+  $('#unflipBtn').onclick = ()=>{ pTicket.classList.remove('flipped'); $('#gradeRow').style.display='none'; };
+  const fs = $('#frontSpeak'); if(fs) fs.onclick = ()=> speakItalian(full.italian);
+  const bs = $('#backSpeak'); if(bs) bs.onclick = ()=> speakItalian(full.italian);
+  bindCommon(item, full);
+}
+
+/* ---------- Type the answer / Translate sentences ---------- */
+function practiceWrite(area, item, full, queue){
+  const isSent = item.store==='sentences';
+  const dir = ((full.id + state.practiceIndex) % 3 === 0) ? 'it2en' : 'en2it';
+  const prompt = dir==='en2it' ? full.english : full.italian;
+  const ref    = dir==='en2it' ? full.italian : full.english;
+  const lang   = dir==='en2it' ? 'it' : 'en-US';
+  const route  = dir==='en2it' ? 'ENG → ITA' : 'ITA → ENG';
+
+  area.innerHTML = `
+    <div class="practice-wrap">
+      <div class="practice-progress">Card ${state.practiceIndex+1} of ${queue.length}</div>
+      <div class="practice-ticket"><div class="ticket">
+        <div class="stub"><span>N. ${String(full.id).padStart(4,'0')}</span><span class="route">${route}</span></div>
+        <div class="ticket-body">
+          <div class="lang-tag">Write this in ${dir==='en2it'?'Italian':'English'}</div>
+          ${full.image && !isSent ? `<div class="img-wrap"><img src="${full.image}"></div>` : ''}
+          <div class="word ${isSent?'sent':''}">${esc(prompt)}</div>
+          ${full.focus ? `<div class="chip">uses your word: ${esc(full.focus)}</div>` : ''}
+        </div>
+        ${dir==='it2en' ? `<div class="ticket-foot"><button class="speak-btn" id="promptSpeak">🔊</button></div>` : ''}
+        <div class="punch l"></div><div class="punch r"></div>
+      </div></div>
+      <div class="write-box">
+        ${dir==='en2it' ? accentButtons() : ''}
+        ${isSent ? `<textarea id="wAns" rows="3" placeholder="Type your ${dir==='en2it'?'Italian':'English'} sentence…" autocomplete="off" spellcheck="false"></textarea>`
+                 : `<input type="text" id="wAns" placeholder="Type your answer…" autocomplete="off" spellcheck="false">`}
+        <div class="write-actions"><button class="btn red" id="checkBtn">Check</button></div>
+      </div>
+      <div id="fb" style="width:100%;display:flex;justify-content:center;"></div>
+      ${diffToggleHtml(full)}
+      ${gradeRowHtml()}
+    </div>`;
+
+  const ans = $('#wAns');
+  ans.focus();
+  if(dir==='en2it') bindAccents(ans);
+  const ps = $('#promptSpeak'); if(ps) ps.onclick = ()=> speakItalian(full.italian);
+  bindCommon(item, full);
+
+  let checked = false;
+  const check = async ()=>{
+    if(checked) return;
+    const user = ans.value.trim();
+    if(!user){ toast('Type your answer first'); return; }
+    checked = true; ans.readOnly = true; $('#checkBtn').disabled = true;
+    const ev = evaluateAnswer(user, ref, item.store);
+    const msg = {correct:['✓ Correct!','ok'], accent:['Almost — check the accents','mid'], close:['Close — a few differences','mid'], wrong:['Not quite','bad']}[ev.verdict];
+    const needGram = isSent || user.split(/\s+/).length > 1;
+    $('#fb').innerHTML = `<div class="feedback ${msg[1]}">
+      <div class="verdict">${msg[0]}</div>
+      <div class="ref">Reference: <b>${esc(ev.ref)}</b></div>
+      <div class="diff">${ev.diffHtml}</div>
+      ${isSent ? '<div class="note">Other wordings can also be right — check the grammar notes below.</div>' : ''}
+      ${needGram ? '<div class="gram" id="gram">Checking grammar…</div>' : ''}
+    </div>`;
+    $('#gradeRow').style.display = 'flex';
+    suggestGrade({correct:2, accent:1, close:1, wrong:0}[ev.verdict]);
+    if(dir==='it2en') speakItalian(full.italian);
+    if(needGram){
+      const res = await checkGrammar(user, lang);
+      const g = $('#gram'); if(g) g.innerHTML = grammarHtml(user, res);
+    }
+  };
+  $('#checkBtn').onclick = check;
+  if(!isSent) ans.onkeydown = (e)=>{ if(e.key==='Enter'){ e.preventDefault(); check(); } };
+}
+
+/* ---------- Make a sentence with one of your words ---------- */
+async function practiceBuild(area, item, full, queue){
+  const pat = PATTERNS[(full.id + state.practiceIndex) % PATTERNS.length];
+  const sents = await getAllLite('sentences');
+  const examples = sents.filter(s=>containsWord(s.italian, full.italian)).slice(0,2);
+
+  area.innerHTML = `
+    <div class="practice-wrap">
+      <div class="practice-progress">Word ${state.practiceIndex+1} of ${queue.length}</div>
+      <div class="practice-ticket"><div class="ticket">
+        <div class="stub"><span>N. ${String(full.id).padStart(4,'0')}</span><span class="route">MAKE A SENTENCE</span></div>
+        <div class="ticket-body">
+          <div class="lang-tag">Use this word in an Italian sentence</div>
+          ${full.image ? `<div class="img-wrap"><img src="${full.image}"></div>` : ''}
+          <div class="word">${esc(full.italian)}</div>
+          <div class="meaning">${esc(full.english)}</div>
+          <div class="chip">Optional pattern: ${esc(pat.it)} <span style="opacity:.7">(${esc(pat.en)})</span></div>
+        </div>
+        <div class="ticket-foot"><button class="speak-btn" id="promptSpeak">🔊</button></div>
+        <div class="punch l"></div><div class="punch r"></div>
+      </div></div>
+      <div class="write-box">
+        ${accentButtons()}
+        <textarea id="wAns" rows="3" placeholder="Scrivi una frase…" autocomplete="off" spellcheck="false"></textarea>
+        <div class="write-actions"><button class="btn red" id="checkBtn">Check</button></div>
+      </div>
+      <div id="fb" style="width:100%;display:flex;justify-content:center;"></div>
+      ${diffToggleHtml(full)}
+      ${gradeRowHtml()}
+    </div>`;
+
+  const ans = $('#wAns'); ans.focus(); bindAccents(ans);
+  $('#promptSpeak').onclick = ()=> speakItalian(full.italian);
+  bindCommon(item, full);
+
+  let checked = false;
+  $('#checkBtn').onclick = async ()=>{
+    if(checked) return;
+    const user = ans.value.trim();
+    if(!user){ toast('Write a sentence first'); return; }
+    checked = true; ans.readOnly = true; $('#checkBtn').disabled = true;
+    const used = containsWord(user, full.italian);
+    const nWords = tokens(user).length;
+    $('#fb').innerHTML = `<div class="feedback mid"><div class="verdict">Checking…</div><div class="gram" id="gram" style="border:none;padding:0">Checking grammar…</div></div>`;
+    const res = await checkGrammar(user, 'it');
+    const issues = res.ok ? res.matches.length : 0;
+    let verdict, cls, grade;
+    if(!used){ verdict='Word not found in your sentence'; cls='bad'; grade=0; }
+    else if(nWords < 3){ verdict='Good word — now try a longer sentence'; cls='mid'; grade=1; }
+    else if(res.ok && issues===0){ verdict='✓ Nice sentence!'; cls='ok'; grade=2; }
+    else if(res.ok){ verdict='Almost — fix the highlighted parts'; cls='mid'; grade=1; }
+    else { verdict = used ? 'Word used (grammar check offline)' : verdict; cls='mid'; grade = used?2:0; }
+    $('#fb').innerHTML = `<div class="feedback ${cls}">
+      <div class="verdict">${verdict}</div>
+      <div class="ref">${used ? `✓ I found “${esc(full.italian)}” in your sentence.` : `⚠ I couldn’t find “${esc(full.italian)}”. (Conjugated verbs and irregular forms can fool this check — grade yourself fairly.)`}</div>
+      ${nWords < 3 ? '<div class="note">Aim for a full sentence with a subject and a verb.</div>' : ''}
+      <div class="gram">${grammarHtml(user, res)}</div>
+      ${examples.length ? `<div class="examples"><b>From your sentences:</b><br>${examples.map(e=>`${esc(e.italian)} — <i>${esc(e.english)}</i>`).join('<br>')}</div>` : ''}
+    </div>`;
+    $('#gradeRow').style.display = 'flex';
+    suggestGrade(grade);
+  };
+}
+
+/* ============================================================
+   VIEW: DIFFICULT
+   ============================================================ */
+async function renderDifficult(main){
+  const words = (await getAllLite('words')).filter(w=>w.difficult).map(w=>({...w, store:'words'}));
+  const sentences = (await getAllLite('sentences')).filter(s=>s.difficult).map(s=>({...s, store:'sentences'}));
+  const list = [...words, ...sentences];
+
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>Difficult</h2>
+        <div class="desc">${list.length} item${list.length===1?'':'s'} flagged for extra review</div>
+      </div>
+      ${list.length ? '<button class="btn red" id="practiceDiffBtn">Practice these</button>' : ''}
+    </div>
+    <div id="diffGrid"></div>`;
+  const pdBtn = $('#practiceDiffBtn');
+  if(pdBtn) pdBtn.onclick = ()=>{ state.view='practice'; state._practiceNeedsRebuild=true; state._practiceDifficultMode=true; state.practiceExtra=false; render(); };
+
+  const wrap = $('#diffGrid');
+  if(list.length===0){
+    wrap.innerHTML = `<div class="empty"><div class="big">🌿</div>No difficult items yet.<br><span style="font-size:0.8rem;opacity:0.8;">Mark an item difficult during practice and it'll show up here.</span></div>`;
+    return;
+  }
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  list.forEach(item=> grid.appendChild(miniCard(item, true)));
+  wrap.appendChild(grid);
+  const hint = document.createElement('div');
+  hint.style.cssText = 'margin-top:14px;font-size:0.75rem;color:var(--ink-soft);opacity:0.7;';
+  hint.textContent = 'Unmark an item from the Practice screen by tapping "Marked difficult" again. Double-click a card to edit.';
+  wrap.appendChild(hint);
+}
+
+/* ============================================================
+   VIEW: ADD / EDIT
+   ============================================================ */
+async function renderAdd(main, editStore=null, editId=null){
+  const cm = await getCategoryMap();
+  let editRecord = null;
+  if(editStore && editId) editRecord = await getRecord(editStore, editId);
+  const type = editStore ? (editStore==='words'?'word':'sentence') : state.formType;
+  const catNames = Object.keys(type==='word' ? cm.words : cm.sentences).sort((a,b)=>a.localeCompare(b));
+  const preCat = editRecord ? (editRecord.category||'') : (state.lastCategory || (state.activeType===(type==='word'?'words':'sentences') && state.activeCategory!=='All' ? state.activeCategory : ''));
+  const s = loadSettings(), p = loadProgress();
+
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>${editRecord? 'Edit item' : 'Add new'}</h2>
+        <div class="desc">${editRecord? '' : `Today: ${p.newWords}/${s.goalWords} words · ${p.newSentences}/${s.goalSentences} sentences`}</div>
+      </div>
+    </div>
+    <div class="form-card">
+      ${editRecord? '' : `
+      <div class="type-switch">
+        <button data-t="word" class="${type==='word'?'active':''}">Word</button>
+        <button data-t="sentence" class="${type==='sentence'?'active':''}">Sentence</button>
+      </div>`}
+      <form id="addForm">
+        <div class="field">
+          <label>English</label>
+          ${type==='word'
+            ? `<input type="text" id="fEnglish" placeholder="e.g. window" value="${editRecord?esc(editRecord.english):''}" required>`
+            : `<textarea id="fEnglish" placeholder="e.g. I would like a coffee, please." required>${editRecord?esc(editRecord.english):''}</textarea>`}
+        </div>
+        <div class="field">
+          <label>Italiano</label>
+          ${type==='word'
+            ? `<input type="text" id="fItalian" placeholder="e.g. la finestra" value="${editRecord?esc(editRecord.italian):''}" required>`
+            : `<textarea id="fItalian" placeholder="e.g. Vorrei un caffè, per favore." required>${editRecord?esc(editRecord.italian):''}</textarea>`}
+          ${type==='word' ? '<div class="hint">Tip: include the article (il / la / l\') so you learn the gender. Separate alternatives with “/”.</div>' : ''}
+        </div>
+        <div class="field">
+          <label>Category (${type==='word'?'Words':'Sentences'})</label>
+          <div class="cat-input-row">
+            <select id="fCatSelect">
+              <option value="">— choose existing —</option>
+              ${catNames.map(c=>`<option value="${esc(c)}" ${preCat===c ? 'selected':''}>${esc(c)}</option>`).join('')}
+            </select>
+            <input type="text" id="fCatNew" placeholder="or type new category">
+          </div>
+          <div class="hint">New categories appear in the sidebar under ${type==='word'?'Words':'Sentences'} automatically.</div>
+        </div>
+        ${type==='word' ? `
+        <div class="field">
+          <label>Image (optional)</label>
+          <div class="img-drop" id="imgDrop">
+            <span id="imgDropLabel">${editRecord && editRecord.image ? 'Click to replace image' : 'Click to upload an image for this word'}</span>
+            ${editRecord && editRecord.image ? `<div><img id="imgPreview" src="${editRecord.image}"></div>` : '<div><img id="imgPreview" style="display:none;"></div>'}
+          </div>
+          <input type="file" id="fImage" accept="image/*" style="display:none;">
+        </div>` : ''}
+        <div class="form-actions">
+          <button type="submit" class="btn red">${editRecord? 'Save changes':'Add'}</button>
+          ${editRecord ? `<button type="button" class="btn ghost" id="deleteBtn">Delete</button>` : ''}
+          <button type="button" class="btn ghost" id="cancelBtn">${editRecord?'Cancel':'Done'}</button>
+        </div>
+      </form>
+    </div>`;
+
+  state.formImageData = editRecord ? (editRecord.image || null) : null;
+
+  if(!editRecord){
+    $$('.type-switch button').forEach(b=>{ b.onclick = ()=>{ state.formType = b.dataset.t; state.lastCategory=''; render(); }; });
+  }
+  $('#cancelBtn').onclick = ()=>{ state.view='browse'; render(); };
+
+  const imgDrop = $('#imgDrop');
+  if(imgDrop){
+    imgDrop.onclick = ()=> $('#fImage').click();
+    $('#fImage').onchange = (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        state.formImageData = reader.result;
+        $('#imgPreview').src = reader.result;
+        $('#imgPreview').style.display = 'block';
+        $('#imgDropLabel').textContent = 'Click to replace image';
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  if(editRecord){
+    $('#deleteBtn').onclick = async ()=>{
+      if(confirm('Delete this item permanently?')){
+        await deleteRecord(editStore, editId);
+        toast('Deleted');
+        state.view='browse';
+        render();
+      }
+    };
+  }
+
+  $('#addForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const english = $('#fEnglish').value.trim();
+    const italian = $('#fItalian').value.trim();
+    const catNew = $('#fCatNew').value.trim();
+    const catSelect = $('#fCatSelect').value;
+    const category = catNew || catSelect || 'Uncategorized';
+    if(!english || !italian){ toast('Please fill in both fields'); return; }
+    const storeName = type==='word' ? 'words' : 'sentences';
+
+    if(editRecord){
+      editRecord.english = english;
+      editRecord.italian = italian;
+      editRecord.category = category;
+      if(type==='word') editRecord.image = state.formImageData;
+      await updateRecord(storeName, editRecord);
+      toast('Saved');
+      state.view = 'browse';
+    } else {
+      const record = {
+        english, italian, category,
+        difficult:false, dueDate: Date.now(),
+        ease:2.5, interval:0, reviews:0, createdAt: Date.now(),
+      };
+      if(type==='word') record.image = state.formImageData;
+      await addRecord(storeName, record);
+      bumpProgress(type==='word' ? 'newWords' : 'newSentences');
+      const pr = loadProgress(), st = loadSettings();
+      toast(type==='word' ? `Added ✓  (${pr.newWords}/${st.goalWords} words today)` : `Added ✓  (${pr.newSentences}/${st.goalSentences} sentences today)`);
+      state.lastCategory = category;
+      state._practiceNeedsRebuild = true;
+      // stay on the form so you can add the next one quickly
+    }
+    state.formImageData = null;
+    render();
+    if(!editRecord) setTimeout(()=>{ const f=$('#fEnglish'); if(f) f.focus(); }, 60);
+  };
+}
+
+function openEditor(storeName, id){
+  state.view = 'editing';
+  renderAdd($('#main'), storeName, id);
+  refreshSidebar();
+}
+
+/* ============================================================
+   VIEW: DAILY GOALS & SETTINGS
+   ============================================================ */
+function barHtml(label, val, goal){
+  const pct = goal ? Math.min(100, Math.round(val/goal*100)) : 100;
+  return `<div class="bar-row"><div class="lbl"><span>${label}</span><span>${val} / ${goal}</span></div><div class="bar ${val>=goal?'done':''}"><i style="width:${pct}%"></i></div></div>`;
+}
+
+async function renderGoals(main){
+  const s = loadSettings(), p = loadProgress();
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>Daily goals &amp; settings</h2>
+        <div class="desc">Targets and your listening link</div>
+      </div>
+    </div>
+    <div class="form-card" style="margin-bottom:20px;">
+      <h3>Today</h3>
+      ${barHtml('New words', p.newWords, s.goalWords)}
+      ${barHtml('New sentences', p.newSentences, s.goalSentences)}
+      ${barHtml('Cards reviewed', p.reviewed, s.goalReview)}
+    </div>
+    <div class="form-card">
+      <form id="setForm">
+        <h3>Daily targets</h3>
+        <div class="three">
+          <div class="field"><label>New words</label><input type="number" min="0" id="gW" value="${s.goalWords}"></div>
+          <div class="field"><label>New sentences</label><input type="number" min="0" id="gS" value="${s.goalSentences}"></div>
+          <div class="field"><label>Reviews</label><input type="number" min="0" id="gR" value="${s.goalReview}"></div>
+        </div>
+        <h3 style="margin-top:8px;">Listening practice link</h3>
+        <div class="field">
+          <label>URL of the other app / site</label>
+          <input type="text" id="lUrl" placeholder="https://… (e.g. a podcast, YouTube playlist or listening app)" value="${esc(s.listenUrl)}">
+          <div class="hint">The 🎧 button in the sidebar opens this in a new tab. Default: Natural Readers — paste your Italian sentences there and choose an Italian voice to listen.</div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn red">Save</button>
+        </div>
+      </form>
+    </div>`;
+
+  $('#setForm').onsubmit = (e)=>{
+    e.preventDefault();
+    saveSettings({
+      ...loadSettings(),
+      goalWords: Math.max(0, parseInt($('#gW').value)||0),
+      goalSentences: Math.max(0, parseInt($('#gS').value)||0),
+      goalReview: Math.max(0, parseInt($('#gR').value)||0),
+      listenUrl: $('#lUrl').value.trim(),
+    });
+    toast('Settings saved');
+    render();
+  };
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+async function render(){
+  if(state._scrKey){ document.removeEventListener('keydown', state._scrKey); state._scrKey = null; }
+  await refreshSidebar();
+  const main = $('#main');
+  if(state.view === 'browse') return renderBrowse(main);
+  if(state.view === 'practice') return renderPractice(main);
+  if(state.view === 'difficult') return renderDifficult(main);
+  if(state.view === 'add') return renderAdd(main);
+  if(state.view === 'goals') return renderGoals(main);
+}
+
+$$('.nav-btn').forEach(b=>{
+  b.onclick = ()=>{
+    state.view = b.dataset.view;
+    if(state.view === 'practice'){ state._practiceNeedsRebuild = true; state._practiceDifficultMode = false; state.practiceExtra = false; }
+    render();
+  };
+});
+
+$('#linkBtn').onclick = ()=>{
+  let url = loadSettings().listenUrl;
+  if(!url){ toast('Set your listening link first'); state.view='goals'; render(); return; }
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  window.open(url, '_blank', 'noopener');
+};
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async function init(){
+  await openDB();
+  render();
+})();
+
+</script>
+</body>
+</html>
