@@ -6,6 +6,7 @@
 <title>Biglietto — Italian Flashcards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="logo.jpg">
 <style>
   :root{
     --ink:#1c2541;
@@ -39,6 +40,23 @@
   button{font-family:inherit;cursor:pointer;}
   input,select,textarea{font-family:inherit;}
   a{color:inherit;}
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.brand .mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+}
 
   /* ---------- Layout ---------- */
   .app{display:flex;min-height:100vh;}
@@ -274,11 +292,15 @@
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">
-      <div class="mark"><span class="dot"></span>Biglietto</div>
-      <div class="sub">Inglese → Italiano</div>
+    
+<div class="brand">
+    <div class="mark">
+        <img src="logo.jpg" alt="Biglietto Logo" class="brand-logo">
+        Biglietto
     </div>
 
+    <div class="sub">Inglese → Italiano</div>
+</div>
     <div class="nav">
       <div class="section-label">Menu</div>
       <button data-view="browse" class="nav-btn">Browse</button>
@@ -1160,7 +1182,8 @@ function practiceWrite(area, item, full, queue){
       <div id="fb" style="width:100%;display:flex;justify-content:center;"></div>
       ${diffToggleHtml(full)}
       ${gradeRowHtml()}
-    </div>`;
+    </div>
+  </div>`;
 
   const ans = $('#wAns');
   ans.focus();
@@ -1443,6 +1466,124 @@ function openEditor(storeName, id){
 }
 
 /* ============================================================
+   LOCAL STORAGE PROTECTION + BACKUP / RESTORE
+   ============================================================ */
+const BACKUP_VERSION = 1;
+
+async function getAllRecords(storeName){
+  const t = tx([storeName]);
+  return reqToPromise(t.objectStore(storeName).getAll());
+}
+
+async function requestPersistentStorage(){
+  if(!navigator.storage || !navigator.storage.persist) return false;
+  try { return await navigator.storage.persist(); }
+  catch(e){ console.warn('Could not request persistent storage:', e); return false; }
+}
+
+async function getStorageStatus(){
+  let estimate = null, persistent = false;
+  try {
+    if(navigator.storage && navigator.storage.estimate) estimate = await navigator.storage.estimate();
+    if(navigator.storage && navigator.storage.persisted) persistent = await navigator.storage.persisted();
+  } catch(e) { console.warn('Storage status unavailable:', e); }
+  return {estimate, persistent};
+}
+
+function formatBytes(bytes){
+  if(!Number.isFinite(bytes)) return 'Unknown';
+  if(bytes < 1024) return `${bytes} B`;
+  if(bytes < 1024*1024) return `${(bytes/1024).toFixed(1)} KB`;
+  return `${(bytes/(1024*1024)).toFixed(1)} MB`;
+}
+
+async function exportLibrary(){
+  const backup = {
+    app: 'Biglietto',
+    backupVersion: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    words: await getAllRecords('words'),
+    sentences: await getAllRecords('sentences'),
+    settings: loadSettings(),
+    progress: loadAllProgress()
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `biglietto-backup-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  toast('Backup downloaded');
+}
+
+function validateBackup(data){
+  if(!data || data.app !== 'Biglietto' || !Array.isArray(data.words) || !Array.isArray(data.sentences)){
+    throw new Error('This file is not a valid Biglietto backup.');
+  }
+  if(data.backupVersion !== BACKUP_VERSION){
+    throw new Error('This backup version is not supported by this app version.');
+  }
+  for(const record of [...data.words, ...data.sentences]){
+    if(!record || typeof record.english !== 'string' || typeof record.italian !== 'string'){
+      throw new Error('The backup contains an invalid vocabulary or sentence record.');
+    }
+  }
+  return data;
+}
+
+async function importLibraryFile(file){
+  const data = validateBackup(JSON.parse(await file.text()));
+  if(!confirm(`Import ${data.words.length} words and ${data.sentences.length} sentences? Existing entries will be kept. If an imported ID is already in use, Biglietto will assign a new ID.`)) return;
+
+  // Import both stores in one transaction so a failure cannot leave a half-imported library.
+  await new Promise((resolve, reject)=>{
+    const t = tx(['words','sentences'], 'readwrite');
+    for(const [storeName, records] of [['words',data.words], ['sentences',data.sentences]]){
+      const store = t.objectStore(storeName);
+      const req = store.getAll();
+      req.onsuccess = ()=>{
+        const usedIds = new Set(req.result.map(x=>x.id));
+        records.forEach(record=>{
+          const copy = {...record};
+          if(copy.id == null || usedIds.has(copy.id)){
+            delete copy.id; // let IndexedDB assign a fresh key
+          } else {
+            usedIds.add(copy.id);
+          }
+          store.add(copy);
+        });
+      };
+      req.onerror = ()=>reject(req.error);
+    }
+    t.oncomplete = resolve;
+    t.onerror = ()=>reject(t.error);
+    t.onabort = ()=>reject(t.error || new Error('Import was cancelled.'));
+  });
+
+  if(data.settings && typeof data.settings === 'object') saveSettings({...defaultSettings, ...data.settings});
+  if(data.progress && typeof data.progress === 'object'){
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(data.progress)); }
+    catch(e){ console.warn('Could not restore daily progress:', e); }
+  }
+  state._practiceNeedsRebuild = true;
+  toast('Backup imported successfully');
+  render();
+}
+
+async function refreshStoragePanel(){
+  const el = $('#storageStatus');
+  if(!el) return;
+  const {estimate, persistent} = await getStorageStatus();
+  const used = estimate ? formatBytes(estimate.usage || 0) : 'Unavailable';
+  const quota = estimate ? formatBytes(estimate.quota || 0) : 'Unavailable';
+  el.innerHTML = `<b>Browser storage:</b> ${used} used${estimate ? ` of ${quota}` : ''}<br><b>Persistent storage:</b> ${persistent ? 'Enabled — protected from automatic browser eviction' : 'Not enabled — request it below if your browser supports it'}<div class="hint">Your data stays in this browser on this device. Persistent storage does not protect against manually clearing site data or device failure, so keep a backup.</div>`;
+}
+
+/* ============================================================
    VIEW: DAILY GOALS & SETTINGS
    ============================================================ */
 function barHtml(label, val, goal){
@@ -1483,7 +1624,36 @@ async function renderGoals(main){
           <button type="submit" class="btn red">Save</button>
         </div>
       </form>
+    </div>
+    <div class="form-card" style="margin-top:20px;">
+      <h3>Library backup &amp; storage</h3>
+      <p class="desc">Your words, sentences, images and review schedules are saved in this browser. Download a backup regularly so you can restore them if browser data is lost.</p>
+      <div class="form-actions" style="margin-top:14px;">
+        <button type="button" class="btn red" id="exportBackupBtn">⬇ Export library backup</button>
+        <button type="button" class="btn ghost" id="importBackupBtn">⬆ Import backup</button>
+        <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none;">
+      </div>
+      <div id="storageStatus" class="hint" style="margin-top:16px;line-height:1.6;">Checking browser storage…</div>
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="persistStorageBtn">Protect browser storage</button>
+      </div>
     </div>`;
+
+  $('#exportBackupBtn').onclick = ()=>exportLibrary();
+  $('#importBackupBtn').onclick = ()=>$('#importBackupFile').click();
+  $('#importBackupFile').onchange = async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    try { await importLibraryFile(file); }
+    catch(err){ console.error(err); alert(`Could not import backup: ${err.message || err}`); }
+    e.target.value = '';
+  };
+  $('#persistStorageBtn').onclick = async ()=>{
+    const granted = await requestPersistentStorage();
+    await refreshStoragePanel();
+    toast(granted ? 'Persistent storage enabled' : 'Browser did not grant persistent storage');
+  };
+  refreshStoragePanel();
 
   $('#setForm').onsubmit = (e)=>{
     e.preventDefault();
@@ -1533,6 +1703,8 @@ $('#linkBtn').onclick = ()=>{
    ============================================================ */
 (async function init(){
   await openDB();
+  // Ask the browser to reduce the chance of automatically evicting this local library.
+  requestPersistentStorage();
   render();
 })();
 
