@@ -275,9 +275,85 @@
   .scr-tile:active{transform:translateY(2px);box-shadow:none;}
   .scr-tile.used{opacity:0.22;pointer-events:none;box-shadow:none;}
 
+  /* ---------- Notes side panel ---------- */
+  .np-body{max-width:1040px;}
+  .np-search{width:100%;margin-top:0;padding:11px 14px;border-radius:5px;border:1.5px solid var(--line);background:var(--paper);font-size:0.9rem;}
+  .np-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .np-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1.5px solid var(--line);font-size:0.76rem;font-weight:600;color:var(--ink-soft);background:var(--paper);}
+  .np-chip:hover{border-color:var(--ink-soft);}
+  .np-chip i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(28,37,65,0.25);}
+  .np-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .np-chip .n{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;opacity:0.7;}
+  .np-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .np-row select{flex:1;min-width:140px;padding:9px 12px;border-radius:5px;border:1.5px solid var(--line);background:var(--paper);font-size:0.85rem;}
+  .np-label{margin:20px 0 10px;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .np-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+  .np-empty{padding:40px 10px;text-align:center;color:var(--ink-soft);font-size:0.92rem;line-height:1.5;}
+  .np-empty .big{font-size:2.2rem;margin-bottom:6px;}
+
+  .note-card{
+    position:relative;border-radius:10px;border:1px solid rgba(28,37,65,0.14);padding:14px 14px 10px;cursor:pointer;
+    display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px -8px rgba(28,37,65,0.4);
+    color:var(--nt,#1c2541);transition:transform .12s, box-shadow .12s;
+  }
+  .note-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(28,37,65,0.5);}
+  .nc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .nc-cat{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,0.6);color:#1c2541;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nc-pri{font-family:'IBM Plex Mono',monospace;font-size:0.66rem;font-weight:600;padding:3px 7px;border-radius:20px;background:#fff;border:1.5px solid currentColor;}
+  .nc-pri.P1{color:#b3261e;} .nc-pri.P2{color:#8a5a00;} .nc-pri.P3{color:#2f6f4f;}
+  .nc-pin{margin-left:auto;font-size:0.9rem;}
+  .nc-title{font-family:'Fraunces',serif;font-weight:700;font-size:1.2rem;line-height:1.25;word-break:break-word;}
+  .nc-body{
+    font-size:0.88rem;line-height:22px;word-break:break-word;
+    background-image:radial-gradient(circle at 2px 21px, var(--nl,rgba(28,37,65,0.3)) 0.7px, transparent 1px);background-size:4px 22px;
+  }
+  .nc-body.clamp{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  .nc-body p{margin:0;} .nc-body ul,.nc-body ol{margin:0;padding-left:20px;} .nc-body .md-gap{height:11px;}
+  .nc-body code,.md-prev code{background:rgba(255,255,255,0.55);color:#1c2541;border-radius:3px;padding:0 4px;font-family:'IBM Plex Mono',monospace;font-size:0.8em;}
+  .nc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px dashed rgba(28,37,65,0.2);padding-top:6px;}
+  .nc-date{font-size:0.68rem;opacity:0.8;font-family:'IBM Plex Mono',monospace;}
+  .nc-acts{display:flex;gap:2px;}
+  .nc-acts button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;}
+  .nc-acts button:hover{background:rgba(255,255,255,0.55);}
+  .nc-acts button:focus-visible{outline:2px solid var(--ink);}
+
+  /* editor */
+  .ne-wrap{max-width:780px;}
+  .ne-back{all:unset;cursor:pointer;font-size:0.85rem;font-weight:600;color:var(--ink-soft);margin-bottom:12px;display:inline-block;}
+  .ne-back:hover{color:var(--route-red);}
+  .ne-paper{border-radius:10px;border:1px solid rgba(28,37,65,0.14);padding:18px;display:flex;flex-direction:column;gap:6px;color:var(--nt,#1c2541);transition:background-color .2s;box-shadow:0 4px 14px -8px rgba(28,37,65,0.4);}
+  .ne-paper > label,.ne-sec > label{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.85;margin-top:6px;}
+  .ne-title{width:100%;background:rgba(255,255,255,0.6);border:1.5px solid rgba(28,37,65,0.15);border-radius:6px;padding:11px 13px;font-family:'Fraunces',serif;font-weight:700;font-size:1.4rem;color:#1c2541;}
+  .ne-tools{display:flex;gap:6px;margin-top:2px;}
+  .ne-tools button{all:unset;cursor:pointer;min-width:32px;height:30px;padding:0 8px;box-sizing:border-box;border-radius:5px;background:rgba(255,255,255,0.6);color:#1c2541;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;}
+  .ne-tools button:hover{background:#fff;}
+  .ne-text{
+    width:100%;min-height:230px;resize:vertical;border:1.5px solid rgba(28,37,65,0.15);border-radius:6px;padding:6px 13px;color:#1c2541;
+    font-size:0.95rem;line-height:22px;background-color:rgba(255,255,255,0.5);background-attachment:local;
+    background-image:radial-gradient(circle at 2px 27px, rgba(28,37,65,0.3) 0.7px, transparent 1px);background-size:4px 22px;
+  }
+  .ne-hint{font-size:0.72rem;opacity:0.8;}
+  .ne-sec{margin-top:20px;}
+  .ne-sec > label{display:block;color:var(--ink-soft);margin:0 0 8px;}
+  .ne-cats{display:flex;flex-wrap:wrap;gap:6px;}
+  .ne-cat{all:unset;cursor:pointer;padding:6px 12px;border-radius:20px;font-size:0.78rem;font-weight:600;color:#1c2541;border:2px solid transparent;box-sizing:border-box;}
+  .ne-cat.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset;}
+  .ne-sw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .ne-sw{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;border:1px solid rgba(28,37,65,0.25);box-sizing:border-box;}
+  .ne-sw.active{box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--ink);}
+  .ne-color{width:34px;height:30px;padding:0;border:1.5px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;}
+  .ne-reset{all:unset;cursor:pointer;font-size:0.76rem;font-weight:600;color:var(--route-red);text-decoration:underline;}
+  .ne-seg{display:flex;gap:6px;flex-wrap:wrap;}
+  .ne-seg button{padding:8px 12px;border-radius:5px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:0.8rem;color:var(--ink-soft);}
+  .ne-seg button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .ne-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
+  @media (max-width: 780px){
+    .np-grid{grid-template-columns:1fr;}
+  }
+
   .toast{
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);
-    padding:12px 22px;border-radius:6px;font-size:0.85rem;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;z-index:50;
+    padding:12px 22px;border-radius:6px;font-size:0.85rem;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;z-index:300;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
@@ -307,6 +383,7 @@
       <button data-view="practice" class="nav-btn">Practice <span class="count" id="dueCount"></span></button>
       <button data-view="difficult" class="nav-btn">Difficult <span class="count" id="diffCount"></span></button>
       <button data-view="add" class="nav-btn">Add new</button>
+      <button data-view="notes" class="nav-btn">Notes <span class="count" id="notesCount"></span></button>
       <button data-view="goals" class="nav-btn">Daily goals &amp; settings</button>
     </div>
 
@@ -482,6 +559,7 @@ function toast(msg){
 function debounce(fn, ms){ let h; return (...args)=>{ clearTimeout(h); h = setTimeout(()=>fn(...args), ms); }; }
 
 function setScope(type, cat){
+  if(!canLeaveNotes()) return;
   state.activeType = type;
   state.activeCategory = cat;
   state.pageSize = 60;
@@ -1182,8 +1260,7 @@ function practiceWrite(area, item, full, queue){
       <div id="fb" style="width:100%;display:flex;justify-content:center;"></div>
       ${diffToggleHtml(full)}
       ${gradeRowHtml()}
-    </div>
-  </div>`;
+    </div>`;
 
   const ans = $('#wAns');
   ans.focus();
@@ -1505,7 +1582,8 @@ async function exportLibrary(){
     words: await getAllRecords('words'),
     sentences: await getAllRecords('sentences'),
     settings: loadSettings(),
-    progress: loadAllProgress()
+    progress: loadAllProgress(),
+    notes: loadNotes()
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -1537,7 +1615,8 @@ function validateBackup(data){
 
 async function importLibraryFile(file){
   const data = validateBackup(JSON.parse(await file.text()));
-  if(!confirm(`Import ${data.words.length} words and ${data.sentences.length} sentences? Existing entries will be kept. If an imported ID is already in use, Biglietto will assign a new ID.`)) return;
+  const noteCount = Array.isArray(data.notes) ? data.notes.length : 0;
+  if(!confirm(`Import ${data.words.length} words, ${data.sentences.length} sentences and ${noteCount} note${noteCount===1?'':'s'}? Existing entries will be kept. If an imported ID is already in use, Biglietto will assign a new ID.`)) return;
 
   // Import both stores in one transaction so a failure cannot leave a half-imported library.
   await new Promise((resolve, reject)=>{
@@ -1564,6 +1643,7 @@ async function importLibraryFile(file){
     t.onabort = ()=>reject(t.error || new Error('Import was cancelled.'));
   });
 
+  mergeImportedNotes(data.notes);
   if(data.settings && typeof data.settings === 'object') saveSettings({...defaultSettings, ...data.settings});
   if(data.progress && typeof data.progress === 'object'){
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(data.progress)); }
@@ -1681,10 +1761,12 @@ async function render(){
   if(state.view === 'difficult') return renderDifficult(main);
   if(state.view === 'add') return renderAdd(main);
   if(state.view === 'goals') return renderGoals(main);
+  if(state.view === 'notes') return renderNotesPage(main);
 }
 
 $$('.nav-btn').forEach(b=>{
   b.onclick = ()=>{
+    if(!canLeaveNotes()) return;
     state.view = b.dataset.view;
     if(state.view === 'practice'){ state._practiceNeedsRebuild = true; state._practiceDifficultMode = false; state.practiceExtra = false; }
     render();
@@ -1699,6 +1781,393 @@ $('#linkBtn').onclick = ()=>{
 };
 
 /* ============================================================
+   NOTES — colour-coded notes in a side panel (stored in localStorage)
+   Key: 'biglietto-notes'. Never touches words/sentences/progress/settings.
+   ============================================================ */
+const NOTES_KEY = 'biglietto-notes';
+const NOTE_CATEGORIES = [
+  {name:'General reminders',             color:'#E9A9C3'},
+  {name:'Nouns',                         color:'#F0B99F'},
+  {name:'Verbs',                         color:'#F4D48C'},
+  {name:'Adjectives',                    color:'#B9C9A8'},
+  {name:'Adverbs',                       color:'#A8D4C0'},
+  {name:'Pronouns',                      color:'#A7D8D8'},
+  {name:'Articles',                      color:'#AFC5E8'},
+  {name:'Prepositions',                  color:'#B9B0E0'},
+  {name:'Sentence structure',            color:'#D1B3E3'},
+  {name:'Pronunciation & spelling',      color:'#E8B5AA'},
+  {name:'Exceptions & common mistakes',  color:'#E9A1A1'},
+  {name:'Expressions & real-life usage', color:'#B7B7B7'},
+];
+const NOTE_PRIORITIES = {P1:'P1 – Critical', P2:'P2 – Important', P3:'P3 – Useful'};
+const catByName = n => NOTE_CATEGORIES.find(c=>c.name===n) || NOTE_CATEGORIES[0];
+const newNoteId = ()=> 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+
+function normNote(n){
+  const cat = catByName(n.category);
+  return {
+    id: String(n.id || newNoteId()),
+    title: String(n.title || ''),
+    body: String(n.body || ''),
+    category: cat.name,
+    color: /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : cat.color,
+    importance: ['P1','P2','P3'].includes(n.importance) ? n.importance : '',
+    pinned: !!n.pinned,
+    createdAt: Number(n.createdAt) || Date.now(),
+    updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now(),
+  };
+}
+function loadNotes(){
+  try{
+    const a = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(n=>n && typeof n === 'object').map(normNote) : [];
+  }catch(e){ return []; }
+}
+function saveNotes(list){
+  try{ localStorage.setItem(NOTES_KEY, JSON.stringify(list)); updateNotesBadge(); return true; }
+  catch(e){ toast('Could not save notes — browser storage is full or blocked'); return false; }
+}
+function updateNotesBadge(){
+  const el = $('#notesCount'); if(!el) return;
+  const n = loadNotes().length;
+  el.textContent = n ? n : '';
+}
+
+// Readable text + ruled-line colour for any background colour.
+function noteInk(hex){
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const lum = 0.299*r + 0.587*g + 0.114*b;
+  return lum > 140 ? {text:'#1c2541', line:'rgba(28,37,65,0.30)'} : {text:'#f7f3e6', line:'rgba(255,255,255,0.40)'};
+}
+const noteStyle = hex => { const k = noteInk(hex); return `background-color:${hex};--nt:${k.text};--nl:${k.line};`; };
+
+// Small, safe Markdown subset: **bold**, *italic*, `code`, "- " bullets, "1. " lists, "# " headings.
+function mdToHtml(src){
+  const inline = s => s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+  let out = '', list = null;
+  const close = ()=>{ if(list){ out += `</${list}>`; list = null; } };
+  esc(src).split('\n').forEach(ln=>{
+    let m;
+    if((m = ln.match(/^\s*[-*•]\s+(.*)$/))){ if(list!=='ul'){ close(); out += '<ul>'; list='ul'; } out += `<li>${inline(m[1])}</li>`; }
+    else if((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))){ if(list!=='ol'){ close(); out += '<ol>'; list='ol'; } out += `<li>${inline(m[1])}</li>`; }
+    else if((m = ln.match(/^#{1,3}\s+(.*)$/))){ close(); out += `<p><b>${inline(m[1])}</b></p>`; }
+    else if(!ln.trim()){ close(); out += '<div class="md-gap"></div>'; }
+    else { close(); out += `<p>${inline(ln)}</p>`; }
+  });
+  close();
+  return out;
+}
+function mdPlain(src){
+  return String(src||'').replace(/^\s*#{1,3}\s+/gm,'').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1$2').replace(/`([^`]+)`/g,'$1');
+}
+
+/* ---------- UI state ---------- */
+const nui = {mode:'list', q:'', cat:'All', imp:'All', sort:'newest', expanded:new Set(), draft:null, dirty:false};
+
+// Notes is a normal full page (state.view === 'notes'), rendered into <main> like Browse / Practice.
+function renderNotesPage(main){
+  if(nui.mode === 'editor' && $('#neTitle')) return;      // never wipe an editor that is open
+  main.innerHTML = '<div class="np-body" id="npBody"></div>';
+  renderNotesList();
+}
+// Called before leaving the Notes page, so unsaved text is never lost silently.
+function canLeaveNotes(){
+  if(state.view !== 'notes') return true;
+  if(nui.mode === 'editor' && nui.dirty && !confirm('Discard your unsaved changes?')) return false;
+  nui.mode = 'list'; nui.draft = null; nui.dirty = false;
+  return true;
+}
+
+/* ---------- List view ---------- */
+function renderNotesList(){
+  nui.mode = 'list'; nui.draft = null; nui.dirty = false;
+  const body = $('#npBody');
+  body.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>My Notes</h2>
+        <div class="desc" id="npDesc"></div>
+      </div>
+      <button type="button" class="btn red" id="npAdd">+ Add New Note</button>
+    </div>
+    <input type="text" class="np-search" id="npSearch" placeholder="Search notes by heading or content…" value="${esc(nui.q)}" autocomplete="off">
+    <div class="np-chips" id="npChips"></div>
+    <div class="np-row">
+      <select id="npImp" aria-label="Filter by importance">
+        <option value="All">All importance levels</option>
+        ${Object.entries(NOTE_PRIORITIES).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
+        <option value="none">No priority</option>
+      </select>
+      <select id="npSort" aria-label="Sort notes">
+        <option value="newest">Sort: Newest first</option>
+        <option value="oldest">Sort: Oldest first</option>
+        <option value="priority">Sort: Priority</option>
+      </select>
+    </div>
+    <div id="npList"></div>`;
+  $('#npImp').value = nui.imp; $('#npSort').value = nui.sort;
+  $('#npAdd').onclick = ()=> openNoteEditor(null);
+  $('#npSearch').oninput = debounce(e=>{ nui.q = e.target.value; drawNotesList(); }, 150);
+  $('#npImp').onchange = e=>{ nui.imp = e.target.value; drawNotesList(); };
+  $('#npSort').onchange = e=>{ nui.sort = e.target.value; drawNotesList(); };
+  $('#npList').onclick = onNoteListClick;
+  drawNoteChips(); drawNotesList();
+}
+
+function drawNoteChips(){
+  const all = loadNotes();
+  const cnt = {}; all.forEach(n=>{ cnt[n.category] = (cnt[n.category]||0)+1; });
+  $('#npChips').innerHTML =
+    `<button type="button" class="np-chip ${nui.cat==='All'?'active':''}" data-cat="All">All <span class="n">${all.length}</span></button>` +
+    NOTE_CATEGORIES.map(c=>`<button type="button" class="np-chip ${nui.cat===c.name?'active':''}" data-cat="${esc(c.name)}"><i style="background:${c.color}"></i>${esc(c.name)} <span class="n">${cnt[c.name]||0}</span></button>`).join('');
+  $$('#npChips .np-chip').forEach(b=> b.onclick = ()=>{ nui.cat = b.dataset.cat; drawNoteChips(); drawNotesList(); });
+}
+
+function filteredNotes(){
+  const q = nui.q.trim().toLowerCase();
+  let list = loadNotes();
+  if(nui.cat !== 'All') list = list.filter(n=>n.category === nui.cat);
+  if(nui.imp === 'none') list = list.filter(n=>!n.importance);
+  else if(nui.imp !== 'All') list = list.filter(n=>n.importance === nui.imp);
+  if(q) list = list.filter(n=> (n.title + ' ' + n.body).toLowerCase().includes(q));
+  const rank = n => n.importance ? Number(n.importance[1]) : 4;
+  list.sort((a,b)=>{
+    if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;           // pinned notes always stay on top
+    if(nui.sort === 'oldest') return a.createdAt - b.createdAt;
+    if(nui.sort === 'priority') return rank(a) - rank(b) || b.createdAt - a.createdAt;
+    return b.createdAt - a.createdAt;
+  });
+  return list;
+}
+
+function noteCardHtml(n){
+  const open = nui.expanded.has(n.id);
+  return `<article class="note-card" data-id="${esc(n.id)}" style="${noteStyle(n.color)}" tabindex="0" aria-label="${esc(n.title)}">
+    <div class="nc-top">
+      <span class="nc-cat" title="${esc(n.category)}">${esc(n.category)}</span>
+      ${n.importance ? `<span class="nc-pri ${n.importance}" title="${NOTE_PRIORITIES[n.importance]}">${n.importance}</span>` : ''}
+      ${n.pinned ? '<span class="nc-pin" title="Pinned">📌</span>' : ''}
+    </div>
+    <div class="nc-title">${esc(n.title)}</div>
+    ${n.body ? (open ? `<div class="nc-body">${mdToHtml(n.body)}</div>` : `<div class="nc-body clamp">${esc(mdPlain(n.body))}</div>`) : ''}
+    <div class="nc-foot">
+      <span class="nc-date" title="${n.updatedAt!==n.createdAt ? 'Edited '+esc(fmtDate(n.updatedAt)) : ''}">${esc(fmtDate(n.createdAt))}</span>
+      <span class="nc-acts">
+        <button type="button" data-act="pin" title="${n.pinned?'Unpin':'Pin to top'}" aria-label="${n.pinned?'Unpin note':'Pin note'}">${n.pinned?'📍':'📌'}</button>
+        <button type="button" data-act="edit" title="Edit" aria-label="Edit note">✎</button>
+        <button type="button" data-act="del" title="Delete" aria-label="Delete note">🗑</button>
+      </span>
+    </div>
+  </article>`;
+}
+
+function drawNotesList(){
+  const wrap = $('#npList'); if(!wrap) return;
+  const total = loadNotes().length;
+  const list = filteredNotes();
+  const d = $('#npDesc'); if(d) d.textContent = total ? `${total} note${total===1?'':'s'} saved · colour-coded by category` : 'Your colour-coded grammar and vocabulary notes';
+  if(!total){
+    wrap.innerHTML = `<div class="np-empty"><div class="big">📝</div>No notes yet.<br>Press “Add New Note” to save a grammar rule, a tip or a common mistake.</div>`;
+    return;
+  }
+  if(!list.length){
+    wrap.innerHTML = `<div class="np-empty"><div class="big">🔎</div>No notes match your search or filters.</div>`;
+    return;
+  }
+  const pinned = list.filter(n=>n.pinned), rest = list.filter(n=>!n.pinned);
+  wrap.innerHTML =
+    `<div class="np-label">${list.length} note${list.length===1?'':'s'}</div>` +
+    (pinned.length ? `<div class="np-label" style="margin-top:0">📌 Pinned</div><div class="np-grid">${pinned.map(noteCardHtml).join('')}</div>` : '') +
+    (rest.length ? (pinned.length ? '<div class="np-label">Other notes</div>' : '') + `<div class="np-grid">${rest.map(noteCardHtml).join('')}</div>` : '');
+}
+
+function onNoteListClick(e){
+  const card = e.target.closest('.note-card'); if(!card) return;
+  const id = card.dataset.id;
+  const btn = e.target.closest('[data-act]');
+  if(!btn){                                   // click on the card: expand / collapse the full note
+    if(nui.expanded.has(id)) nui.expanded.delete(id); else nui.expanded.add(id);
+    drawNotesList(); return;
+  }
+  const act = btn.dataset.act;
+  const notes = loadNotes(), note = notes.find(n=>n.id===id); if(!note) return;
+  if(act === 'edit') return openNoteEditor(id);
+  if(act === 'pin'){
+    note.pinned = !note.pinned;
+    if(saveNotes(notes)){ drawNotesList(); toast(note.pinned ? 'Note pinned to the top' : 'Note unpinned'); }
+    return;
+  }
+  if(act === 'del'){
+    if(!confirm(`Delete “${note.title}”? This cannot be undone.`)) return;
+    nui.expanded.delete(id);
+    if(saveNotes(notes.filter(n=>n.id!==id))){ drawNoteChips(); drawNotesList(); toast('Note deleted'); }
+  }
+}
+
+/* ---------- Editor ---------- */
+function openNoteEditor(id){
+  const existing = id ? loadNotes().find(n=>n.id===id) : null;
+  const defCat = existing ? existing.category : (nui.cat !== 'All' ? nui.cat : NOTE_CATEGORIES[0].name);
+  nui.draft = existing ? {...existing}
+    : {id:null, title:'', body:'', category:defCat, color:catByName(defCat).color, importance:'', pinned:false};
+  nui.mode = 'editor'; nui.dirty = false;
+  const d = nui.draft;
+
+  $('#npBody').innerHTML = `<div class="ne-wrap">
+    <button type="button" class="ne-back" id="neBack">← Back to notes</button>
+    <div class="view-header"><div><h2>${existing ? 'Edit note' : 'New note'}</h2><div class="desc">Give it a heading, then write the description</div></div></div>
+    <div class="ne-paper" id="nePaper">
+      <label for="neTitle">Heading</label>
+      <input type="text" class="ne-title" id="neTitle" maxlength="120" placeholder="e.g. What is the passato prossimo?" value="${esc(d.title)}" autocomplete="off">
+      <label for="neBody" style="margin-top:12px">Description</label>
+      <div class="ne-tools">
+        <button type="button" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button type="button" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button type="button" data-fmt="ul" title="Bulleted list">•&nbsp;List</button>
+        <button type="button" data-fmt="ol" title="Numbered list">1.&nbsp;List</button>
+      </div>
+      <textarea class="ne-text" id="neBody" placeholder="Write the explanation here…&#10;Markdown works: **bold**, *italic*, - bullets">${esc(d.body)}</textarea>
+      <div class="ne-hint">Markdown supported: **bold**, *italic*, \`code\`, “- ” bullets, “1. ” lists.</div>
+    </div>
+
+    <div class="ne-sec"><label>Category</label><div class="ne-cats" id="neCats"></div></div>
+    <div class="ne-sec"><label>Colour</label><div class="ne-sw-row" id="neSw"></div></div>
+    <div class="ne-sec"><label>Importance (optional)</label>
+      <div class="ne-seg" id="neImp">
+        <button type="button" data-p="">None</button>
+        ${Object.entries(NOTE_PRIORITIES).map(([k,l])=>`<button type="button" data-p="${k}">${l}</button>`).join('')}
+      </div>
+    </div>
+    <div class="ne-sec"><label class="check" style="font-size:0.9rem;text-transform:none;letter-spacing:0;font-family:inherit;margin:0;display:flex;"><input type="checkbox" id="nePin" ${d.pinned?'checked':''}><span>📌 Pin this note to the top</span></label></div>
+
+    <div class="ne-actions">
+      <button type="button" class="btn red" id="neSave">Save note</button>
+      <button type="button" class="btn ghost" id="neCancel">Cancel</button>
+      ${existing ? '<button type="button" class="btn ghost" id="neDelete" style="margin-left:auto;">Delete</button>' : ''}
+    </div></div>`;
+
+  const title = $('#neTitle'), text = $('#neBody');
+  const markDirty = ()=>{ nui.dirty = true; };
+  title.oninput = markDirty; text.oninput = markDirty;
+  $('#nePin').onchange = e=>{ d.pinned = e.target.checked; markDirty(); };
+
+  drawEditorCats(); drawEditorSwatches(); drawEditorImp(); paintPaper();
+
+  $('#neBack').onclick = $('#neCancel').onclick = cancelEditor;
+  $('#neSave').onclick = saveDraft;
+  if(existing) $('#neDelete').onclick = ()=>{
+    if(!confirm(`Delete “${existing.title}”? This cannot be undone.`)) return;
+    nui.expanded.delete(existing.id);
+    if(saveNotes(loadNotes().filter(n=>n.id!==existing.id))){ toast('Note deleted'); renderNotesList(); }
+  };
+
+  $$('.ne-tools button').forEach(b=> b.onclick = ()=> formatText(b.dataset.fmt));
+  text.onkeydown = e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); formatText('bold'); }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='i'){ e.preventDefault(); formatText('italic'); }
+  };
+  title.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); text.focus(); } };
+  window.scrollTo(0,0);
+  setTimeout(()=> title.focus(), 50);
+}
+
+function paintPaper(){ $('#nePaper').style.cssText = noteStyle(nui.draft.color); }
+
+function drawEditorCats(){
+  const d = nui.draft;
+  $('#neCats').innerHTML = NOTE_CATEGORIES.map(c=>`<button type="button" class="ne-cat ${d.category===c.name?'active':''}" data-cat="${esc(c.name)}" style="background:${c.color}">${esc(c.name)}</button>`).join('');
+  $$('#neCats .ne-cat').forEach(b=> b.onclick = ()=>{
+    d.category = b.dataset.cat;
+    d.color = catByName(d.category).color;      // choosing a category assigns its default colour
+    nui.dirty = true; drawEditorCats(); drawEditorSwatches(); paintPaper();
+  });
+}
+function drawEditorSwatches(){
+  const d = nui.draft, def = catByName(d.category).color;
+  const isPreset = NOTE_CATEGORIES.some(c=>c.color.toLowerCase() === d.color.toLowerCase());
+  $('#neSw').innerHTML =
+    NOTE_CATEGORIES.map(c=>`<button type="button" class="ne-sw ${d.color.toLowerCase()===c.color.toLowerCase()?'active':''}" data-c="${c.color}" style="background:${c.color}" title="${esc(c.name)} colour" aria-label="Colour ${esc(c.name)}"></button>`).join('') +
+    `<input type="color" class="ne-color" id="neColor" value="${d.color}" title="Custom colour" aria-label="Custom colour">` +
+    (d.color.toLowerCase() !== def.toLowerCase() ? `<button type="button" class="ne-reset" id="neReset">Reset to category colour</button>` : '');
+  $$('#neSw .ne-sw').forEach(b=> b.onclick = ()=>{ d.color = b.dataset.c; nui.dirty = true; drawEditorSwatches(); paintPaper(); });
+  $('#neColor').oninput = e=>{ d.color = e.target.value; nui.dirty = true; paintPaper(); };
+  $('#neColor').onchange = ()=> drawEditorSwatches();
+  const r = $('#neReset'); if(r) r.onclick = ()=>{ d.color = def; nui.dirty = true; drawEditorSwatches(); paintPaper(); };
+}
+function drawEditorImp(){
+  const d = nui.draft;
+  $$('#neImp button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.p === d.importance);
+    b.onclick = ()=>{ d.importance = b.dataset.p; nui.dirty = true; drawEditorImp(); };
+  });
+}
+
+function formatText(kind){
+  const ta = $('#neBody'); if(!ta) return;
+  const wrap = (a, b, ph)=>{
+    const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s,e) || ph;
+    ta.setRangeText(a + sel + b, s, e, 'select');
+  };
+  const lines = fn=>{
+    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+    const ls = v.lastIndexOf('\n', s-1) + 1; let le = v.indexOf('\n', e); if(le < 0) le = v.length;
+    ta.setRangeText(v.slice(ls, le).split('\n').map(fn).join('\n'), ls, le, 'select');
+  };
+  if(kind==='bold') wrap('**','**','bold text');
+  if(kind==='italic') wrap('*','*','italic text');
+  if(kind==='ul') lines(l=> '- ' + l.replace(/^\s*([-*•]|\d+[.)])\s+/, ''));
+  if(kind==='ol'){ let i = 0; lines(l=> (++i) + '. ' + l.replace(/^\s*([-*•]|\d+[.)])\s+/, '')); }
+  nui.dirty = true; ta.focus();
+}
+
+function cancelEditor(){
+  if(nui.dirty && !confirm('Discard your unsaved changes?')) return;
+  renderNotesList();
+}
+
+function saveDraft(){
+  const d = nui.draft;
+  const title = $('#neTitle').value.trim(), body = $('#neBody').value.replace(/\s+$/,'');
+  if(!title){ toast('Please add a heading'); $('#neTitle').focus(); return; }
+  const notes = loadNotes(), now = Date.now();
+  const fields = {title, body, category:d.category, color:d.color, importance:d.importance, pinned:!!d.pinned};
+  const i = d.id ? notes.findIndex(n=>n.id===d.id) : -1;
+  if(i >= 0) notes[i] = {...notes[i], ...fields, updatedAt:now};
+  else notes.push({...fields, id:d.id || newNoteId(), createdAt:d.createdAt || now, updatedAt:now});
+  if(!saveNotes(notes)) return;
+  nui.dirty = false;
+  toast('Note saved ✓');
+  renderNotesList();
+}
+
+// Used by the backup importer: adds notes from a backup without duplicating ones you already have.
+function mergeImportedNotes(list){
+  if(!Array.isArray(list) || !list.length) return 0;
+  const cur = loadNotes(), ids = new Set(cur.map(n=>n.id));
+  let added = 0;
+  list.forEach(raw=>{
+    if(!raw || typeof raw !== 'object' || typeof raw.title !== 'string') return;
+    const n = normNote(raw);
+    const same = cur.find(c=>c.id === n.id);
+    if(same && same.createdAt === n.createdAt) return;     // already in this browser
+    if(ids.has(n.id)) n.id = newNoteId();
+    ids.add(n.id); cur.push(n); added++;
+  });
+  if(added) saveNotes(cur);
+  return added;
+}
+
+function initNotes(){
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && state.view === 'notes' && nui.mode === 'editor') cancelEditor();
+  });
+  updateNotesBadge();
+}
+/* ============================================================
    INIT
    ============================================================ */
 (async function init(){
@@ -1706,6 +2175,7 @@ $('#linkBtn').onclick = ()=>{
   // Ask the browser to reduce the chance of automatically evicting this local library.
   requestPersistentStorage();
   render();
+  initNotes();
 })();
 
 </script>
