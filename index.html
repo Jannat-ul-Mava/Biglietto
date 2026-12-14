@@ -194,9 +194,9 @@
   .practice-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;}
   .practice-progress{font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--ink-soft);}
   .practice-ticket{width:100%;max-width:460px;perspective:1200px;}
-  .practice-ticket .flip3d{position:relative;width:100%;min-height:230px;transition:transform .5s;transform-style:preserve-3d;}
+  .practice-ticket .flip3d{display:grid;width:100%;min-height:230px;transition:transform .5s;transform-style:preserve-3d;}
   .practice-ticket.flipped .flip3d{transform:rotateY(180deg);}
-  .practice-face{position:absolute;inset:0;backface-visibility:hidden;}
+  .practice-face{grid-area:1/1;position:relative;backface-visibility:hidden;}   /* both faces share one cell, so the card is as tall as its content */
   .practice-face.back{transform:rotateY(180deg);}
   .grade-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
   .grade-row button{flex:1;min-width:80px;}
@@ -355,6 +355,8 @@
     .np-grid{grid-template-columns:1fr;}
   }
 
+  .alt-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  .alt-list span{font-family:'Fraunces',serif;font-weight:700;font-size:1.3rem;background:rgba(255,255,255,0.6);padding:4px 14px;border-radius:20px;border:1.5px solid var(--line);}
   .toast{
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);
     padding:12px 22px;border-radius:6px;font-size:0.85rem;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;z-index:300;
@@ -692,6 +694,10 @@ function stemOf(core){
   if(core.length<=5) return core.slice(0,-1);
   return core.slice(0,-2);
 }
+// "la Maestra/ L'insegnante/ la professoressa" -> three accepted words ("/" or ";" separate them)
+function wordAlternatives(it){ return String(it||'').split(/\s*[\/;]\s*/).map(x=>x.trim()).filter(Boolean); }
+// Returns the first accepted word found ANYWHERE in the text (articles / other words may come in between), else null.
+function matchedAlternative(text, it){ return wordAlternatives(it).find(a=>containsWord(text, a)) || null; }
 function containsWord(text, it){
   const core = coreWord(it);
   if(!core) return false;
@@ -916,12 +922,12 @@ async function buildPracticeQueue(onlyDifficult){
 
   // For translate mode: link sentences to due words so you practise your vocabulary in context.
   if(mode==='translate'){
-    const dw = words.filter(isDue).map(w=>({w, core:coreWord(w.italian)})).filter(d=>d.core);
+    const dw = words.filter(isDue).flatMap(w=> wordAlternatives(w.italian).map(a=>({w, a, core:coreWord(a)}))).filter(d=>d.core);
     base.forEach(s=>{
       const t = norm(s.italian, true).replace(/'/g,' ');
       const toks = t.split(' ');
       const hit = dw.find(d => d.core.includes(' ') ? (' '+t+' ').includes(' '+d.core+' ') : toks.some(k=>k.startsWith(stemOf(d.core))));
-      if(hit) s.focus = `${hit.w.italian} = ${hit.w.english}`;
+      if(hit) s.focus = `${hit.a} = ${hit.w.english}`;
     });
   }
 
@@ -1304,7 +1310,8 @@ function practiceWrite(area, item, full, queue){
 async function practiceBuild(area, item, full, queue){
   const pat = PATTERNS[(full.id + state.practiceIndex) % PATTERNS.length];
   const sents = await getAllLite('sentences');
-  const examples = sents.filter(s=>containsWord(s.italian, full.italian)).slice(0,2);
+  const alts = wordAlternatives(full.italian);
+  const examples = sents.filter(s=>matchedAlternative(s.italian, full.italian)).slice(0,2);
 
   area.innerHTML = `
     <div class="practice-wrap">
@@ -1312,9 +1319,9 @@ async function practiceBuild(area, item, full, queue){
       <div class="practice-ticket"><div class="ticket">
         <div class="stub"><span>N. ${String(full.id).padStart(4,'0')}</span><span class="route">MAKE A SENTENCE</span></div>
         <div class="ticket-body">
-          <div class="lang-tag">Use this word in an Italian sentence</div>
+          <div class="lang-tag">${alts.length>1 ? 'Use ANY ONE of these words in an Italian sentence' : 'Use this word in an Italian sentence'}</div>
           ${full.image ? `<div class="img-wrap"><img src="${full.image}"></div>` : ''}
-          <div class="word">${esc(full.italian)}</div>
+          ${alts.length>1 ? `<div class="alt-list">${alts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>` : `<div class="word">${esc(full.italian)}</div>`}
           <div class="meaning">${esc(full.english)}</div>
           <div class="chip">Optional pattern: ${esc(pat.it)} <span style="opacity:.7">(${esc(pat.en)})</span></div>
         </div>
@@ -1332,7 +1339,7 @@ async function practiceBuild(area, item, full, queue){
     </div>`;
 
   const ans = $('#wAns'); ans.focus(); bindAccents(ans);
-  $('#promptSpeak').onclick = ()=> speakItalian(full.italian);
+  $('#promptSpeak').onclick = ()=> speakItalian(alts.join('. '));
   bindCommon(item, full);
 
   let checked = false;
@@ -1341,7 +1348,8 @@ async function practiceBuild(area, item, full, queue){
     const user = ans.value.trim();
     if(!user){ toast('Write a sentence first'); return; }
     checked = true; ans.readOnly = true; $('#checkBtn').disabled = true;
-    const used = containsWord(user, full.italian);
+    const hit = matchedAlternative(user, full.italian);
+    const used = !!hit;
     const nWords = tokens(user).length;
     $('#fb').innerHTML = `<div class="feedback mid"><div class="verdict">Checking…</div><div class="gram" id="gram" style="border:none;padding:0">Checking grammar…</div></div>`;
     const res = await checkGrammar(user, 'it');
@@ -1354,7 +1362,8 @@ async function practiceBuild(area, item, full, queue){
     else { verdict = used ? 'Word used (grammar check offline)' : verdict; cls='mid'; grade = used?2:0; }
     $('#fb').innerHTML = `<div class="feedback ${cls}">
       <div class="verdict">${verdict}</div>
-      <div class="ref">${used ? `✓ I found “${esc(full.italian)}” in your sentence.` : `⚠ I couldn’t find “${esc(full.italian)}”. (Conjugated verbs and irregular forms can fool this check — grade yourself fairly.)`}</div>
+      <div class="ref">${used ? `✓ I found “${esc(hit)}” in your sentence.` : `⚠ I couldn’t find ${alts.length>1 ? 'any of these words' : 'the word'}: ${alts.map(a=>`“${esc(a)}”`).join(', ')}. (Conjugated verbs and irregular forms can fool this check — grade yourself fairly.)`}</div>
+      <div class="note">Only the word itself is checked — articles and other words can come in between (e.g. “la <b>mia</b> maestra”).</div>
       ${nWords < 3 ? '<div class="note">Aim for a full sentence with a subject and a verb.</div>' : ''}
       <div class="gram">${grammarHtml(user, res)}</div>
       ${examples.length ? `<div class="examples"><b>From your sentences:</b><br>${examples.map(e=>`${esc(e.italian)} — <i>${esc(e.english)}</i>`).join('<br>')}</div>` : ''}
