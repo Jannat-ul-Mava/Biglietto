@@ -307,8 +307,8 @@
     font-size:0.88rem;line-height:22px;word-break:break-word;
     background-image:radial-gradient(circle at 2px 21px, var(--nl,rgba(28,37,65,0.3)) 0.7px, transparent 1px);background-size:4px 22px;
   }
-  .nc-body.clamp{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
-  .nc-body p{margin:0;} .nc-body ul,.nc-body ol{margin:0;padding-left:20px;} .nc-body .md-gap{height:11px;}
+  .nc-body.clamp{max-height:88px;overflow:hidden;}   /* 4 ruled lines */
+  .nc-body p,.nc-body div{margin:0;} .nc-body ul,.nc-body ol{margin:0;padding-left:20px;} .nc-body .md-gap{height:11px;}
   .nc-body code,.md-prev code{background:rgba(255,255,255,0.55);color:#1c2541;border-radius:3px;padding:0 4px;font-family:'IBM Plex Mono',monospace;font-size:0.8em;}
   .nc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px dashed rgba(28,37,65,0.2);padding-top:6px;}
   .nc-date{font-size:0.68rem;opacity:0.8;font-family:'IBM Plex Mono',monospace;}
@@ -327,12 +327,16 @@
   .ne-tools{display:flex;gap:6px;margin-top:2px;}
   .ne-tools button{all:unset;cursor:pointer;min-width:32px;height:30px;padding:0 8px;box-sizing:border-box;border-radius:5px;background:rgba(255,255,255,0.6);color:#1c2541;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;}
   .ne-tools button:hover{background:#fff;}
+  .ne-tools button.active{background:#1c2541;color:#f7f3e6;}
   .ne-text{
     width:100%;min-height:230px;resize:vertical;border:1.5px solid rgba(28,37,65,0.15);border-radius:6px;padding:6px 13px;color:#1c2541;
     font-size:0.95rem;line-height:22px;background-color:rgba(255,255,255,0.5);background-attachment:local;
     background-image:radial-gradient(circle at 2px 27px, rgba(28,37,65,0.3) 0.7px, transparent 1px);background-size:4px 22px;
   }
-  .ne-hint{font-size:0.72rem;opacity:0.8;}
+  .ne-text{overflow:auto;word-break:break-word;}
+  .ne-text:empty::before{content:attr(data-ph);opacity:0.5;}
+  .ne-text:focus{outline:2px solid #1c2541;outline-offset:1px;}
+  .ne-text ul,.ne-text ol{margin:0;padding-left:22px;} .ne-text div,.ne-text p{margin:0;}
   .ne-sec{margin-top:20px;}
   .ne-sec > label{display:block;color:var(--ink-soft);margin:0 0 8px;}
   .ne-cats{display:flex;flex-wrap:wrap;gap:6px;}
@@ -1810,6 +1814,7 @@ function normNote(n){
     id: String(n.id || newNoteId()),
     title: String(n.title || ''),
     body: String(n.body || ''),
+    fmt: n.fmt === 'html' ? 'html' : 'md',   // 'html' = rich text (new editor), 'md' = older notes written with ** markers
     category: cat.name,
     color: /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : cat.color,
     importance: ['P1','P2','P3'].includes(n.importance) ? n.importance : '',
@@ -1861,8 +1866,29 @@ function mdToHtml(src){
   close();
   return out;
 }
-function mdPlain(src){
-  return String(src||'').replace(/^\s*#{1,3}\s+/gm,'').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1$2').replace(/`([^`]+)`/g,'$1');
+// Rich-text notes are stored as a tiny, safe HTML subset (b, i, u, lists, line breaks) — everything else is stripped.
+function cleanHtml(html){
+  const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+  const ok = {B:'b', STRONG:'b', I:'i', EM:'i', U:'u', UL:'ul', OL:'ol', LI:'li', P:'p', DIV:'div'};
+  const walk = node=>{
+    let out = '';
+    node.childNodes.forEach(c=>{
+      if(c.nodeType === 3) out += esc(c.nodeValue);
+      else if(c.nodeType === 1){
+        if(c.tagName === 'SCRIPT' || c.tagName === 'STYLE') return;
+        if(c.tagName === 'BR') out += '<br>';
+        else if(ok[c.tagName]) out += `<${ok[c.tagName]}>${walk(c)}</${ok[c.tagName]}>`;
+        else out += walk(c);                       // unwrap span / font / style junk
+      }
+    });
+    return out;
+  };
+  return walk(doc.body);
+}
+const noteBodyHtml = n => n.fmt === 'html' ? cleanHtml(n.body) : mdToHtml(n.body);
+function noteText(n){
+  const d = new DOMParser().parseFromString('<body>' + noteBodyHtml(n) + '</body>', 'text/html');
+  return (n.title + ' ' + d.body.textContent).toLowerCase();
 }
 
 /* ---------- UI state ---------- */
@@ -1933,7 +1959,7 @@ function filteredNotes(){
   if(nui.cat !== 'All') list = list.filter(n=>n.category === nui.cat);
   if(nui.imp === 'none') list = list.filter(n=>!n.importance);
   else if(nui.imp !== 'All') list = list.filter(n=>n.importance === nui.imp);
-  if(q) list = list.filter(n=> (n.title + ' ' + n.body).toLowerCase().includes(q));
+  if(q) list = list.filter(n=> noteText(n).includes(q));
   const rank = n => n.importance ? Number(n.importance[1]) : 4;
   list.sort((a,b)=>{
     if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;           // pinned notes always stay on top
@@ -1953,7 +1979,7 @@ function noteCardHtml(n){
       ${n.pinned ? '<span class="nc-pin" title="Pinned">📌</span>' : ''}
     </div>
     <div class="nc-title">${esc(n.title)}</div>
-    ${n.body ? (open ? `<div class="nc-body">${mdToHtml(n.body)}</div>` : `<div class="nc-body clamp">${esc(mdPlain(n.body))}</div>`) : ''}
+    ${n.body ? `<div class="nc-body${open ? '' : ' clamp'}">${noteBodyHtml(n)}</div>` : ''}
     <div class="nc-foot">
       <span class="nc-date" title="${n.updatedAt!==n.createdAt ? 'Edited '+esc(fmtDate(n.updatedAt)) : ''}">${esc(fmtDate(n.createdAt))}</span>
       <span class="nc-acts">
@@ -2016,6 +2042,8 @@ function openNoteEditor(id){
     : {id:null, title:'', body:'', category:defCat, color:catByName(defCat).color, importance:'', pinned:false};
   nui.mode = 'editor'; nui.dirty = false;
   const d = nui.draft;
+  // older notes (written with ** markers) are converted to rich text when opened
+  const startHtml = d.fmt === 'html' ? cleanHtml(d.body) : mdToHtml(d.body).replace(/<div class="md-gap"><\/div>/g, '<div><br></div>');
 
   $('#npBody').innerHTML = `<div class="ne-wrap">
     <button type="button" class="ne-back" id="neBack">← Back to notes</button>
@@ -2023,15 +2051,14 @@ function openNoteEditor(id){
     <div class="ne-paper" id="nePaper">
       <label for="neTitle">Heading</label>
       <input type="text" class="ne-title" id="neTitle" maxlength="120" placeholder="e.g. What is the passato prossimo?" value="${esc(d.title)}" autocomplete="off">
-      <label for="neBody" style="margin-top:12px">Description</label>
+      <label id="neBodyLabel" style="margin-top:12px">Description</label>
       <div class="ne-tools">
         <button type="button" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button>
         <button type="button" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-        <button type="button" data-fmt="ul" title="Bulleted list">•&nbsp;List</button>
-        <button type="button" data-fmt="ol" title="Numbered list">1.&nbsp;List</button>
+        <button type="button" data-fmt="insertUnorderedList" title="Bulleted list">•&nbsp;List</button>
+        <button type="button" data-fmt="insertOrderedList" title="Numbered list">1.&nbsp;List</button>
       </div>
-      <textarea class="ne-text" id="neBody" placeholder="Write the explanation here…&#10;Markdown works: **bold**, *italic*, - bullets">${esc(d.body)}</textarea>
-      <div class="ne-hint">Markdown supported: **bold**, *italic*, \`code\`, “- ” bullets, “1. ” lists.</div>
+      <div class="ne-text" id="neBody" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="neBodyLabel" data-ph="Write the explanation here…">${startHtml}</div>
     </div>
 
     <div class="ne-sec"><label>Category</label><div class="ne-cats" id="neCats"></div></div>
@@ -2052,7 +2079,9 @@ function openNoteEditor(id){
 
   const title = $('#neTitle'), text = $('#neBody');
   const markDirty = ()=>{ nui.dirty = true; };
-  title.oninput = markDirty; text.oninput = markDirty;
+  title.oninput = markDirty;
+  text.oninput = ()=>{ markDirty(); if(text.innerHTML === '<br>') text.innerHTML = ''; };
+  text.onpaste = e=>{ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); };   // paste as plain text
   $('#nePin').onchange = e=>{ d.pinned = e.target.checked; markDirty(); };
 
   drawEditorCats(); drawEditorSwatches(); drawEditorImp(); paintPaper();
@@ -2065,11 +2094,15 @@ function openNoteEditor(id){
     if(saveNotes(loadNotes().filter(n=>n.id!==existing.id))){ toast('Note deleted'); renderNotesList(); }
   };
 
-  $$('.ne-tools button').forEach(b=> b.onclick = ()=> formatText(b.dataset.fmt));
-  text.onkeydown = e=>{
-    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); formatText('bold'); }
-    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='i'){ e.preventDefault(); formatText('italic'); }
-  };
+  $$('.ne-tools button').forEach(b=>{
+    b.onmousedown = e=> e.preventDefault();            // keep the selection inside the text box
+    b.onclick = ()=> formatText(b.dataset.fmt);
+  });
+  const syncTools = ()=> $$('.ne-tools button').forEach(b=>{
+    let on = false; try{ on = document.queryCommandState(b.dataset.fmt); }catch(e){}
+    b.classList.toggle('active', on);
+  });
+  ['keyup','mouseup','input','focus'].forEach(ev=> text.addEventListener(ev, syncTools));
   title.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); text.focus(); } };
   window.scrollTo(0,0);
   setTimeout(()=> title.focus(), 50);
@@ -2106,22 +2139,13 @@ function drawEditorImp(){
   });
 }
 
-function formatText(kind){
-  const ta = $('#neBody'); if(!ta) return;
-  const wrap = (a, b, ph)=>{
-    const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s,e) || ph;
-    ta.setRangeText(a + sel + b, s, e, 'select');
-  };
-  const lines = fn=>{
-    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
-    const ls = v.lastIndexOf('\n', s-1) + 1; let le = v.indexOf('\n', e); if(le < 0) le = v.length;
-    ta.setRangeText(v.slice(ls, le).split('\n').map(fn).join('\n'), ls, le, 'select');
-  };
-  if(kind==='bold') wrap('**','**','bold text');
-  if(kind==='italic') wrap('*','*','italic text');
-  if(kind==='ul') lines(l=> '- ' + l.replace(/^\s*([-*•]|\d+[.)])\s+/, ''));
-  if(kind==='ol'){ let i = 0; lines(l=> (++i) + '. ' + l.replace(/^\s*([-*•]|\d+[.)])\s+/, '')); }
-  nui.dirty = true; ta.focus();
+// B / I / lists format the selected text directly (Ctrl+B and Ctrl+I work as well).
+function formatText(cmd){
+  const ed = $('#neBody'); if(!ed) return;
+  ed.focus();
+  document.execCommand(cmd, false, null);
+  nui.dirty = true;
+  $$('.ne-tools button').forEach(b=>{ let on = false; try{ on = document.queryCommandState(b.dataset.fmt); }catch(e){} b.classList.toggle('active', on); });
 }
 
 function cancelEditor(){
@@ -2131,10 +2155,11 @@ function cancelEditor(){
 
 function saveDraft(){
   const d = nui.draft;
-  const title = $('#neTitle').value.trim(), body = $('#neBody').value.replace(/\s+$/,'');
+  const ed = $('#neBody'), title = $('#neTitle').value.trim();
+  const body = ed.textContent.trim() ? cleanHtml(ed.innerHTML) : '';
   if(!title){ toast('Please add a heading'); $('#neTitle').focus(); return; }
   const notes = loadNotes(), now = Date.now();
-  const fields = {title, body, category:d.category, color:d.color, importance:d.importance, pinned:!!d.pinned};
+  const fields = {title, body, fmt:'html', category:d.category, color:d.color, importance:d.importance, pinned:!!d.pinned};
   const i = d.id ? notes.findIndex(n=>n.id===d.id) : -1;
   if(i >= 0) notes[i] = {...notes[i], ...fields, updatedAt:now};
   else notes.push({...fields, id:d.id || newNoteId(), createdAt:d.createdAt || now, updatedAt:now});
